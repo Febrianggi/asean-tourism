@@ -13,8 +13,9 @@ const icon = (k) => `<svg class="ic" viewBox="0 0 256 256" aria-hidden="true">${
 const poster = (h) => `assets/photos/${h}-s.jpg`, wide = (h) => `assets/photos/${h}.jpg`;
 const THEMES = { heritage: ["Tempat bersejarah", "Historic places"], nature: ["Alam", "Nature"], beach: ["Pantai dan pulau", "Beaches and islands"], city: ["Kota", "Cities"], food: ["Kuliner", "Food"] };
 const theme = (t) => L(...THEMES[t]);
-// places that one of our photos really shows; every other place gets an icon
-const REAL = { "Angkor Wat": "KH", Borobudur: "heritage", "Mount Bromo": "ID", "Kuala Lumpur": "MY", Bangkok: "city", Bagan: "MM", "Hạ Long Bay": "VN", "Cristo Rei of Dili": "TL", "Gardens by the Bay": "SG", "Kuang Si Falls": "LA" };
+// the photo of a place or dish; without one (or without its credit) the card shows an icon
+const pic = (n) => { const p = PICS[n]; return p && (!p.file || CREDITS[p.p]) ? `assets/photos/${p.p}.jpg` : null; };
+const art = (n, t) => (pic(n) ? `<img src="${pic(n)}" alt="" loading="lazy">` : `<span class="pic">${icon(t)}</span>`);
 const NODATA = () => L("tidak ada data", "no data");
 
 function visa(p, h) {
@@ -95,7 +96,7 @@ const VIEW = {
     return head(L("Tempat yang paling banyak dicari", "The most looked-up places"), L("Diurutkan dari pembacaan halaman Wikipedia bahasa Inggris, Desember 2025 sampai November 2026. Ini bukan jumlah kunjungan. Dari tiap negara dipilih paling banyak sebelas tempat dan makanan terkenal.", "Ranked by English Wikipedia page views, December 2025 to November 2026. This is not a count of visits. Up to eleven well-known places and dishes were chosen per country.")) + `<div class="grid">
     <section class="card"><div class="bar-head" style="margin:0"><div><span class="lab">${L("Jenis", "Type")}</span><div class="seg">${chip("theme", "all", L("Semua", "All"), S.theme === "all")}${Object.keys(THEMES).map((t) => chip("theme", t, theme(t), S.theme === t, t)).join("")}</div></div>${pick("pc", L("Negara", "Country"), `<option value="all">${L("Semua negara", "All countries")}</option>` + hostOpts(S.pc))}</div></section>
     ${all.length ? "" : `<p class="card">${L("Tidak ada tempat untuk pilihan ini. Pilih jenis atau negara lain.", "No places match. Choose another type or country.")}</p>`}
-    ${rest.length ? `<section class="card pl">${rest.map((p, i) => `<a class="p" href="${url(p)}"><b>${i + 1}</b>${REAL[p.n] ? `<img src="${poster(REAL[p.n])}" alt="">` : `<span class="pic">${icon(p.t)}</span>`}<div><strong>${esc(p.n)}</strong><small>${name(p.h)}, ${theme(p.t).toLowerCase()}</small><i style="width:${(p.v / all[0].v) * 100}%"></i></div><span class="num">${nf(p.v)}</span></a>`).join("")}${all.length > 12 ? `<button class="btn" id="more" data-toggle="more">${S.more ? L("Tampilkan lebih sedikit", "Show fewer") : L(`Tampilkan semua ${all.length}`, `Show all ${all.length}`)}</button>` : ""}</section>` : ""}</div>`;
+    ${rest.length ? `<div class="pcs">${rest.map((p, i) => `<a class="pc" href="${url(p)}">${art(p.n, p.t)}<div><small>${i + 1}. ${name(p.h)}</small><strong>${esc(p.n)}</strong><small>${theme(p.t)}</small><i style="width:${(p.v / all[0].v) * 100}%"></i><b>${nf(p.v)}</b></div></a>`).join("")}</div>${all.length > 12 ? `<button class="btn all" id="more" data-toggle="more">${S.more ? L("Tampilkan lebih sedikit", "Show fewer") : L(`Tampilkan semua ${all.length}`, `Show all ${all.length}`)}</button>` : ""}` : ""}</div>`;
   } },
 
   interest: { ic: "interest", n: () => L("Minat", "Interests"), html() {
@@ -140,7 +141,7 @@ const VIEW = {
       L("Belanja wisatawan 2025 belum ada untuk Vietnam dan Myanmar. Tingkat harga tidak ada untuk Myanmar dan Timor-Leste.", "2025 visitor spending is missing for Viet Nam and Myanmar. Price levels are missing for Myanmar and Timor-Leste."),
       L("Pengunjung Vietnam per negara asal dihitung dari total ASEAN dikurangi sepuluh negara lain.", "Viet Nam's visitors by origin are the ASEAN total minus the other ten countries."),
       L("Timor-Leste tidak ikut dalam model gravitasi karena datanya tidak wajar atau kosong.", "Timor-Leste is left out of the gravity model because its data is implausible or missing.")].map((x) => `<li>${x}</li>`).join("")}</ul></section>
-    <section class="card"><h2>${L("Kredit foto", "Photo credits")}</h2><p>${L("Semua foto dari Unsplash, bebas dipakai.", "All photos are from Unsplash, free to use.")}</p><ul class="cred">${Object.values(PHOTOS).map((p) => `<li><a href="https://unsplash.com/photos/${p.page}">${esc(p[lang])}</a>, ${esc(p.by)}</li>`).join("")}</ul></section></div>`;
+    <section class="card"><h2>${L("Kredit foto", "Photo credits")}</h2><p>${L("Foto berikut dari Unsplash, bebas dipakai.", "The photos below are from Unsplash, free to use.")}</p><ul class="cred">${[...Object.values(PHOTOS).map((p) => [p[lang], p]), ...Object.entries(PICS).filter(([, p]) => p.img)].map(([t, p]) => `<li><a href="https://unsplash.com/photos/${p.page}">${esc(t)}</a>, ${esc(p.by)}</li>`).join("")}</ul><p style="margin-top:20px">${L("Foto berikut dari Wikimedia Commons, dipotong agar pas di kartu.", "The photos below are from Wikimedia Commons, cropped to fit the cards.")}</p><ul class="cred">${Object.entries(PICS).filter(([, p]) => CREDITS[p.p]).map(([t, { p }]) => { const c = CREDITS[p]; return `<li><a href="${esc(c.page)}">${esc(t)}</a>, ${esc(c.by)}, ${/^https?:/.test(c.url) ? `<a href="${esc(c.url)}">${esc(c.lic)}</a>` : esc(c.lic)}</li>`; }).join("")}</ul></section></div>`;
   } },
 };
 

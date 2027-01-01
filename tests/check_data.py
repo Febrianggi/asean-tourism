@@ -47,5 +47,11 @@ assert len(re.findall("data-en=", page)) == len(re.findall(r'data-en="[^"]+"', p
 photos = json.loads(open("assets/photos.js", encoding="utf-8").read()[len("window.PHOTOS="):].rstrip(";\n"))
 assert set(photos) == set(H) | set(D["interest"])
 missing = [k + s for k in photos for s in ("", "-s") if not os.path.exists(f"assets/photos/{k}{s}.jpg")]
+pics = json.loads(open("assets/pics.js", encoding="utf-8").read()[len("window.PICS="):].rstrip(";\n"))
+credits = json.loads(open("assets/credits.js", encoding="utf-8").read()[len("window.CREDITS="):].rstrip(";\n"))
+assert set(pics) <= {p[0] for h in H for p in C[h]["places"]}
+missing += [p["p"] for p in pics.values() if ("file" not in p or p["p"] in credits) and not os.path.exists(f"assets/photos/{p['p']}.jpg")]
+if any("file" in p for p in pics.values()) and not credits:
+    missing.append("credits.js")
 assert not missing, f"run python analysis/photos.py first, missing: {missing}"
 print("OK: 11 countries, 14 years,", n, "complete origins, page text matches the data")

@@ -49,7 +49,7 @@ A landing page and dashboard that compare what tourism brings each ASEAN country
 | Reviewer ratings | [UCI Travel Reviews](https://doi.org/10.24432/C56K6W), CC BY 4.0 | 2018 |
 | Page views | [Wikimedia Pageviews](https://pageviews.wmcloud.org) | December 2025 to November 2026 |
 
-Map shapes come from Natural Earth through [world-atlas](https://github.com/topojson/world-atlas). Icons are [Phosphor](https://phosphoricons.com) (MIT) and the font is Manrope (OFL). Headings use Newsreader (OFL). Photos come from [Unsplash](https://unsplash.com/license); each photographer is credited in the Method section.
+Map shapes come from Natural Earth through [world-atlas](https://github.com/topojson/world-atlas). Icons are [Phosphor](https://phosphoricons.com) (MIT) and the font is Manrope (OFL). Headings use Newsreader (OFL). Photos come from [Unsplash](https://unsplash.com/license) and [Wikimedia Commons](https://commons.wikimedia.org); each author and licence is listed in the Method section.
 
 ## Limits
 

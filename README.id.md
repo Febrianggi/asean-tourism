@@ -49,7 +49,7 @@ Landing page dan dashboard yang membandingkan manfaat pariwisata bagi tiap negar
 | Nilai pengulas | [UCI Travel Reviews](https://doi.org/10.24432/C56K6W), CC BY 4.0 | 2018 |
 | Pembacaan halaman | [Wikimedia Pageviews](https://pageviews.wmcloud.org) | Desember 2025 sampai November 2026 |
 
-Bentuk peta berasal dari Natural Earth lewat [world-atlas](https://github.com/topojson/world-atlas). Ikon dari [Phosphor](https://phosphoricons.com) (MIT) dan font Manrope (OFL). Judul memakai Newsreader (OFL). Foto berasal dari [Unsplash](https://unsplash.com/license); tiap fotografer dicantumkan di bagian Metode.
+Bentuk peta berasal dari Natural Earth lewat [world-atlas](https://github.com/topojson/world-atlas). Ikon dari [Phosphor](https://phosphoricons.com) (MIT) dan font Manrope (OFL). Judul memakai Newsreader (OFL). Foto berasal dari [Unsplash](https://unsplash.com/license) dan [Wikimedia Commons](https://commons.wikimedia.org); tiap pembuat dan lisensinya dicantumkan di bagian Metode.
 
 ## Batasan
 
