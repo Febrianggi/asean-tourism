@@ -119,6 +119,13 @@ out = dict(hosts=H, years=list(map(int, total.columns)), asean=[int(x) for x in 
            gravity=gravity, ratings=ratings, segments=segments, interest=interest, passports=visa.Passport.nunique())
 open("assets/data.js", "w", encoding="utf-8").write("window.DATA=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
 
+# travel guide: our own text, with a price only where a source gives one
+guide, sources, rates = (pd.read_csv(f"data/raw/{f}.csv", keep_default_na=False) for f in ("guide", "guide_sources", "guide_rates"))
+items = [dict(n=g["name"], h=g["iso2"], t=g["theme"], a=[g["area_id"], g["area_en"]], s=[g["id"], g["en"]],
+              **(dict(p=[float(g["low"]), float(g["high"]), g["cur"], g["for_id"], g["for_en"], g["src"]]) if g["low"] != "" else {})) for g in guide.to_dict("records")]
+with open("assets/guide.js", "w", encoding="utf-8", newline="\n") as f:
+    f.write("window.GUIDE=" + json.dumps(dict(items=items, rates=dict(zip(rates.cur, map(float, rates.per_usd))), sources={k: [n, u] for k, n, u in sources.itertuples(index=False)}), ensure_ascii=False, separators=(",", ":")).replace("},{", "},\n{") + ";\n")
+
 if __name__ == "__main__":
     for h in H:
         c = C[h]

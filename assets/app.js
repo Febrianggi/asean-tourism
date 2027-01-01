@@ -1,7 +1,7 @@
 "use strict";
 const D = window.DATA, M = window.MAP, $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
-const S = Object.assign({ c: "ID", metric: "arrivals", ben: "gdpShare", pass: "ID", city: 0, costc: "ID", days: 5, level: 60, rate: "", price: "food", theme: "all", pc: "all", more: false, likes: ["heritage", "food"], w: { budget: 3, visa: 3, interest: 3, distance: 3 } }, JSON.parse(store.get("arrivals") || "{}"));
+const S = Object.assign({ c: "ID", metric: "arrivals", ben: "gdpShare", pass: "ID", city: 0, costc: "ID", days: 5, level: 60, rate: "", price: "food", theme: "all", pc: "all", more: false, xt: "all", xc: "all", xp: "all", saved: [], seen: [], likes: ["heritage", "food"], w: { budget: 3, visa: 3, interest: 3, distance: 3 } }, JSON.parse(store.get("arrivals") || "{}"));
 let lang = store.get("lang") || "id";
 const L = (id, en) => (lang === "id" ? id : en);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -31,7 +31,7 @@ const hostOpts = (cur) => opts(D.hosts.map((h) => [h, name(h)]).sort((a, b) => a
 const passOpts = (cur) => opts(Object.keys(D.origins).map((o) => [o, name(o)]).sort((a, b) => a[1].localeCompare(b[1])), cur);
 const pick = (key, label, html) => `<div class="pick"><label for="f-${key}">${label}</label><select id="f-${key}" data-key="${key}">${html}</select></div>`;
 const chip = (key, val, label, on, ic) => `<button class="chip" id="c-${key}-${val}" data-set="${key}" data-val="${val}" aria-pressed="${on}">${ic ? icon(ic) : ""}${label}</button>`;
-const BANNER = { benefits: "TH", access: "SG", cost: "food", places: "beach", interest: "heritage", match: "VN", method: "nature" };
+const BANNER = { explore: "PH", benefits: "TH", access: "SG", cost: "food", places: "beach", interest: "heritage", match: "VN", method: "nature" };
 const head = (t, p) => { const k = BANNER[location.hash.slice(1)] || S.c; return `<header class="head"><img src="${wide(k)}" alt=""><div><h1>${t}</h1><p>${p}</p></div><small>${esc(PHOTOS[k][lang])}</small></header>`; };
 const last = (h) => D.countries[h].arrivals.at(-1);
 
@@ -43,6 +43,28 @@ const METRIC = {
   recovery: { t: () => L("Dibanding 2019", "Compared with 2019"), f: (h) => D.countries[h].recovery, s: (x) => nf(x) + "%", n: () => L("100% berarti kunjungan 2025 sama dengan 2019, sebelum pandemi. Cara hitung Malaysia dan Brunei berubah, jadi keduanya tidak bisa dibandingkan langsung.", "100% means 2025 visits match 2019, before the pandemic. Malaysia and Brunei changed how they count, so those two are not directly comparable.") },
 };
 const PIN = { ID: [113.5, -1], TH: [101, 15.6], VN: [108.2, 14], MY: [102.3, 4.2], SG: [103.8, 1.3], PH: [122.5, 12.5], KH: [104.9, 12.6], LA: [102.6, 19.2], MM: [95.9, 21], BN: [114.7, 4.6], TL: [125.9, -8.8] };
+
+// travel guide
+const span = (a, b, u) => { const f = (x) => nf(x, x % 1 ? (u === "US$" ? +(x < 10) : x < 100 ? 2 : 0) : 0); return a === b ? (a ? u + f(a) : L("Gratis", "Free")) : `${u}${f(a)} ${L("sampai", "to")} ${f(b)}`; };
+const inUsd = (g, k) => g.p[k] / GUIDE.rates[g.p[2]], price = (g) => g.p ? span(inUsd(g, 0), inUsd(g, 1), "US$") : L("Harga belum ada", "No price yet");
+const card = (g) => `<button class="pc" id="g-${GUIDE.items.indexOf(g)}" data-open="${esc(g.n)}">${art(g.n, g.t)}<div><small>${name(g.h)}, ${theme(g.t).toLowerCase()}</small><strong>${esc(g.n)}</strong><p>${esc(L(...g.s))}</p><b${g.p ? "" : ' class="mute"'}>${price(g)}</b></div>${S.saved.includes(g.n) ? `<span class="kept">${icon("saved")}<span class="sr">${L("Tersimpan", "Saved")}</span></span>` : ""}</button>`;
+let order = [], seen12 = 12;
+// unseen items come first, and neighbours come from different countries
+function mix() {
+  const pool = GUIDE.items.map((g) => [S.seen.includes(g.n) + Math.random() * 0.99, g]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); order = [];
+  while (pool.length) { const last = order.slice(-3), i = pool.slice(0, 20).findIndex((g) => !last.some((x) => x.h === g.h) && order.at(-1)?.t !== g.t); order.push(...pool.splice(Math.max(i, 0), 1)); }
+}
+const found = () => order.filter((g) => (S.xt === "all" || g.t === S.xt) && (S.xc === "all" || g.h === S.xc) && (S.xp === "all" || (g.p && inUsd(g, 1) <= +S.xp)));
+mix();
+function open(n) {
+  const g = GUIDE.items.find((x) => x.n === n), d = $("#dlg"), kept = S.saved.includes(n), src = g.p && GUIDE.sources[g.p[5]], c = CREDITS[PICS[n]?.p], rate = +S.rate;
+  const near = order.filter((x) => x !== g && x.t === g.t && x.h !== g.h).slice(0, 3);
+  d.innerHTML = `<div class="shot">${art(n, g.t)}<button class="tool" id="shut" data-shut aria-label="${L("Tutup", "Close")}">${icon("x")}</button></div><div class="tell"><p class="mute">${[theme(g.t), L(...g.a), name(g.h)].filter((x, i, a) => x && a.indexOf(x) === i).join(", ")}</p><h2 id="dt">${esc(n)}</h2><p class="story">${esc(L(...g.s))}</p>
+    <dl class="facts">${g.p ? `<div><dt>${L("Perkiraan biaya", "Estimated cost")}</dt><dd>${price(g)}${g.p[1] && g.p[2] !== "USD" ? `<br><span class="small mute">${span(g.p[0], g.p[1], g.p[2] + " ")}</span>` : ""}${rate > 0 && g.p[1] ? `<br><span class="small mute">${span(inUsd(g, 0) * rate, inUsd(g, 1) * rate, L("Rp", ""))}</span>` : ""}</dd></div><div><dt>${L("Untuk", "Covers")}</dt><dd>${esc(L(g.p[3], g.p[4]))}</dd></div><div><dt>${L("Sumber harga", "Price source")}</dt><dd><a href="${esc(src[1])}">${esc(src[0])}</a></dd></div>` : `<div><dt>${L("Perkiraan biaya", "Estimated cost")}</dt><dd>${L("Belum ada sumber harga", "No sourced price yet")}</dd></div>`}</dl>
+    <div class="acts"><button class="btn" id="keep" data-keep="${esc(n)}" aria-pressed="${kept}">${icon(kept ? "saved" : "save")}${kept ? L("Hapus dari rencana", "Remove from trip") : L("Simpan ke rencana", "Save to trip")}</button><a class="btn line" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(n + " " + (g.a[1] || "") + " " + D.origins[g.h].en)}">${icon("places")}${L("Lihat di peta", "Open the map")}</a></div>
+    <h3>${L("Kalau suka ini, coba juga", "If you like this, try")}</h3><div class="seg">${near.map((x) => `<button class="chip" data-open="${esc(x.n)}">${esc(x.n)}, ${name(x.h)}</button>`).join("")}</div>${c ? `<p class="small mute">${L("Foto", "Photo")}: <a href="${esc(c.page)}">${esc(c.by)}</a>, ${esc(c.lic)}</p>` : ""}</div>`;
+  if (!d.open) d.showModal(); d.scrollTop = 0;
+}
 
 const VIEW = {
   overview: { ic: "home", n: () => L("Ringkasan", "Overview"), html() {
@@ -57,6 +79,17 @@ const VIEW = {
     <section class="card s5 detail"><figure><img src="${wide(S.c)}" alt=""><figcaption>${esc(PHOTOS[S.c][lang])}</figcaption></figure><div><h2>${name(S.c)}</h2><dl class="facts">${[[L("Kunjungan 2025", "Visits in 2025"), big(last(S.c))], [L("Uang masuk", "Receipts"), c.receipts ? usd(c.receipts) : NODATA()], [L("Setara PDB", "Relative to GDP"), c.gdpShare ? nf(c.gdpShare, 1) + "%" : NODATA()], [L("Pengunjung terbanyak dari", "Most visitors from"), `${name(c.top[0][0])}, ${nf(c.top[0][2], 1)}%`], [L("Biaya resmi per hari", "Official daily rate"), usd(c.median)], [L("Paling banyak dicari", "Most looked up"), esc(c.places[0][0])]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl><button class="btn" data-go="places" data-set="pc" data-val="${S.c}">${L("Lihat tempatnya", "See its places")}</button></div></section>
     <section class="card chart"><div class="bar-head"><div><h2>${L("Kunjungan ke", "Visits to")} ${name(S.c)}, ${D.years[c.arrivals.findIndex((n) => n != null)]}${"\u2013"}2025</h2><p>${L("Geser kursor atau jari di grafik untuk membaca tiap tahun.", "Move over the chart to read each year.")}</p></div><p class="read" id="read"></p></div><svg id="line" tabindex="0" role="img" aria-label="${L("Grafik garis kunjungan per tahun", "Line chart of visits per year")}"></svg></section></div>`;
   }, after: line },
+
+  explore: { ic: "explore", n: () => L("Jelajah", "Explore"), html() {
+    const saved = GUIDE.items.filter((g) => S.saved.includes(g.n)), all = found(), shown = all.slice(0, seen12), rate = +S.rate;
+    const once = saved.filter((g, i) => g.p && saved.findIndex((x) => x.p && x.h === g.h && x.p[4] === g.p[4] && /pass$/.test(g.p[4])) in { [i]: 1, "-1": 1 }), sum = (k) => once.reduce((t, g) => t + g.p[k] / GUIDE.rates[g.p[2]], 0);
+    return head(L("Mau ke mana dan makan apa?", "Where to go and what to eat"), L(`${GUIDE.items.length} tempat dan makanan di sebelas negara, lengkap dengan ceritanya dan perkiraan biaya. Acak untuk menemukan yang belum pernah kamu lihat.`, `${GUIDE.items.length} places and dishes in eleven countries, each with its story and an estimated cost. Shuffle to find ones you have not seen yet.`)) + `<div class="grid">
+    ${saved.length ? `<section class="card trip"><div><h2>${L("Rencana perjalananmu", "Your trip list")}</h2><div class="seg">${saved.map((g) => `<button class="chip" data-open="${esc(g.n)}">${icon(g.t)}${esc(g.n)}</button>`).join("")}</div></div><div><p class="mute">${L(`Perkiraan untuk ${saved.length} pilihan, per orang`, `Estimate for ${saved.length} ${saved.length > 1 ? "picks" : "pick"}, per person`)}</p><p class="total">${once.length ? span(sum(0), sum(1), "US$") : NODATA()}</p>${rate > 0 && once.length ? `<p><b>${span(sum(0) * rate, sum(1) * rate, L("Rp", ""))}</b></p>` : ""}<p class="small mute">${L("Hanya tiket dan makanan yang ada harganya.", "Only tickets and dishes with a known price.")}${saved.some((g) => !g.p) ? " " + L(`${saved.filter((g) => !g.p).length} pilihan belum punya harga.`, `${saved.filter((g) => !g.p).length} without a price.`) : ""} <a href="#cost">${L("Hitung hotel dan makan harian", "Estimate hotel and daily meals")}</a></p></div></section>` : ""}
+    <section class="card"><span class="lab">${L("Jenis", "Type")}</span><div class="seg">${chip("xt", "all", L("Semua", "All"), S.xt === "all")}${Object.keys(THEMES).map((t) => chip("xt", t, theme(t), S.xt === t, t)).join("")}</div>
+      <div class="xf">${pick("xc", L("Negara", "Country"), `<option value="all">${L("Semua negara", "All countries")}</option>` + hostOpts(S.xc))}${pick("xp", L("Biaya per orang", "Cost per person"), [["all", L("Berapa saja", "Any")], ["5", L("Sampai US$5", "Up to US$5")], ["10", L("Sampai US$10", "Up to US$10")], ["25", L("Sampai US$25", "Up to US$25")]].map(([v, t]) => `<option value="${v}"${S.xp === v ? " selected" : ""}>${t}</option>`).join(""))}<button class="btn" id="mix" data-mix>${icon("shuffle")}${L("Acak lagi", "Shuffle")}</button></div><p class="small mute" role="status">${L(`${all.length} pilihan cocok`, `${all.length} ${all.length === 1 ? "match" : "matches"}`)}</p></section>
+    ${shown.length ? `<div class="pcs">${shown.map(card).join("")}</div>` : `<p class="card">${L("Belum ada yang cocok. Coba naikkan biaya atau pilih jenis lain.", "Nothing matches. Raise the cost or choose another type.")}</p>`}
+    ${all.length > shown.length ? `<button class="btn all" id="next12" data-next>${L("Tampilkan 12 lagi", "Show 12 more")}</button>` : ""}</div>`;
+  } },
 
   benefits: { ic: "benefit", n: () => L("Manfaat", "Benefits"), html() {
     const keys = ["gdpShare", "receipts", "perVisitor", "recovery"], m = METRIC[S.ben], c = D.countries[S.c];
@@ -125,6 +158,7 @@ const VIEW = {
       [L("Belanja wisatawan dan PDB", "Visitor spending and GDP"), "World Bank WDI", "https://data.worldbank.org/indicator/BX.GSR.TRVL.ZS", "2019, 2025"],
       [L("PDB dan pekerjaan se-ASEAN", "ASEAN-wide GDP and jobs"), "ASEAN for Business Bulletin, 2026", "https://asean.org/wp-content/uploads/2026/03/ASEAN-for-Business-Bulletin-Second-Edition-2026.pdf", "2024"],
       [L("Tingkat harga", "Price levels"), "World Bank ICP", "https://www.worldbank.org/en/programs/icp", "2021"],
+      [L("Harga tiket dan makanan", "Ticket and food prices"), L(`${Object.keys(GUIDE.sources).length} halaman dan situs, tautannya ada di tiap kartu Jelajah`, `${Object.keys(GUIDE.sources).length} pages and sites, linked from each Explore card`), "#explore", L("Des 2026 sampai Jan 2027", "Dec 2026 to Jan 2027")],
       [L("Tarif hotel dan makan", "Hotel and meal rates"), L("Departemen Luar Negeri AS, lewat allowancesapi.com", "US Department of State, via allowancesapi.com"), "https://allowancesapi.com", L("Des 2026", "Dec 2026")],
       [L("Aturan visa", "Visa rules"), "passport-index-data", "https://github.com/imorte/passport-index-data", L("23 Des 2026", "23 Dec 2026")],
       [L("Bandara", "Airports"), "OurAirports", "https://ourairports.com/data/", "2026"],
@@ -196,6 +230,7 @@ function landing() {
   const Q = [["benefits", byR, L("Apa untungnya bagi tiap negara?", "What does each country gain?"), L(`${name(byR)} menerima ${usd(C[byR].receipts)} dari wisatawan asing pada 2025. Bagi ${name(byG)}, uang itu setara ${nf(C[byG].gdpShare, 1)}% PDB, tertinggi di ASEAN.`, `${name(byR)} took in ${usd(C[byR].receipts)} from foreign visitors in 2025. For ${name(byG)} that money equals ${nf(C[byG].gdpShare, 1)}% of GDP, the highest in ASEAN.`), L("Lihat manfaat", "See the benefits")],
     ["access", "VN", L("Seberapa mudah masuk?", "How easy is it to get in?"), L(`Paspor Indonesia bebas visa ke sepuluh negara ASEAN lainnya, selama ${Math.min(...days)} sampai ${Math.max(...days)} hari.`, `An Indonesian passport enters the other ten ASEAN countries visa free, for ${Math.min(...days)} to ${Math.max(...days)} days.`), L("Lihat akses", "See access")],
     ["cost", exp, L("Berapa biayanya?", "What does it cost?"), L(`Tarif resmi hotel dan makan di ${name(exp)} US$${nf(C[exp].median)} per hari. Di Indonesia US$${nf(C.ID.median)}.`, `The official hotel and meal rate in ${name(exp)} is US$${nf(C[exp].median)} a day. In Indonesia it is US$${nf(C.ID.median)}.`), L("Hitung biaya", "Estimate a cost")],
+    ["explore", "PH", L("Mau ke mana dan makan apa?", "Where to go and what to eat?"), L(`${GUIDE.items.length} tempat dan makanan dengan cerita dan perkiraan biayanya. Simpan yang kamu suka, totalnya dihitung otomatis.`, `${GUIDE.items.length} places and dishes with their story and estimated cost. Save the ones you like and the total adds up.`), L("Mulai jelajah", "Start exploring")],
     ["places", "beach", L("Tempat mana yang paling dicari?", "Which places do people look up?"), L(`${top[0]} memimpin dengan ${big(top[2])} pembacaan Wikipedia dalam setahun.`, `${top[0]} leads with ${big(top[2])} Wikipedia page views in a year.`), L("Lihat tempat", "See the places")],
     ["interest", "food", L("Kuliner, sejarah, atau alam?", "Food, history or nature?"), L("Kota paling banyak dicari, lalu pantai dan kuliner. Pengulas memberi nilai tertinggi untuk taman.", "Cities are looked up most, then beaches and food. Reviewers give parks the highest scores."), L("Lihat minat", "See the interests")]];
   $("#stage").innerHTML = Q.map(([, im]) => `<img class="photo" src="${wide(im)}" alt="" loading="lazy">`).join("") + "<figcaption></figcaption>";
@@ -301,6 +336,16 @@ function render() {
 const save = () => store.set("arrivals", JSON.stringify(S));
 
 document.addEventListener("click", (e) => {
+  const g = e.target.closest("[data-open],[data-shut],[data-keep],[data-mix],[data-next]"), dlg = $("#dlg");
+  if (e.target === dlg) return dlg.close();
+  if (g) {
+    const d = g.dataset;
+    if (d.open) return open(d.open);
+    if ("shut" in d) return dlg.close();
+    if (d.keep) { S.saved = S.saved.includes(d.keep) ? S.saved.filter((x) => x !== d.keep) : [...S.saved, d.keep]; save(); render(); const y = dlg.scrollTop; open(d.keep); dlg.scrollTop = y; return $("#keep").focus({ preventScroll: true }); }
+    if ("mix" in d) { const now = found().slice(0, seen12).map((x) => x.n); S.seen = [...new Set([...S.seen, ...now])]; if (S.seen.length > GUIDE.items.length - 12) S.seen = now; save(); mix(); seen12 = 12; return render(); }
+    const first = found()[seen12]; seen12 += 12; render(); return $("#g-" + GUIDE.items.indexOf(first))?.focus({ preventScroll: true });
+  }
   const b = e.target.closest("[data-set],[data-lang],[data-dark],[data-toggle]"); if (!b) return;
   const d = b.dataset;
   if ("lang" in d) store.set("lang", (lang = L("en", "id")));
@@ -308,13 +353,14 @@ document.addEventListener("click", (e) => {
   else if (d.toggle) S[d.toggle] = !S[d.toggle];
   else if (d.set === "likes") S.likes = S.likes.includes(d.val) ? S.likes.filter((x) => x !== d.val) : [...S.likes, d.val];
   else S[d.set] = d.val;
+  if (d.set === "xt") seen12 = 12;
   if (d.go === "places") S[d.set === "pc" ? "theme" : "pc"] = "all"; // start from one filter, not two
   save();
   if (d.go) location.hash = d.go; else render();
 });
 document.addEventListener("change", (e) => {
   const k = e.target.dataset.key;
-  if (k) { S[k] = e.target.value; if (k === "costc") S.city = 0; save(); render(); }
+  if (k) { S[k] = e.target.value; if (k === "costc") S.city = 0; if (k[0] === "x") seen12 = 12; save(); render(); }
   if (e.target.id === "lp") { S.pass = e.target.value; save(); stamps(); }
 });
 document.addEventListener("input", (e) => {

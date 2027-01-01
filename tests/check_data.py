@@ -49,9 +49,18 @@ assert set(photos) == set(H) | set(D["interest"])
 missing = [k + s for k in photos for s in ("", "-s") if not os.path.exists(f"assets/photos/{k}{s}.jpg")]
 pics = json.loads(open("assets/pics.js", encoding="utf-8").read()[len("window.PICS="):].rstrip(";\n"))
 credits = json.loads(open("assets/credits.js", encoding="utf-8").read()[len("window.CREDITS="):].rstrip(";\n"))
-assert set(pics) <= {p[0] for h in H for p in C[h]["places"]}
+# every guide entry has text in two languages, and a price only with a source and a rate
+G = json.loads(open("assets/guide.js", encoding="utf-8").read()[len("window.GUIDE="):].rstrip(";\n"))
+names = [g["n"] for g in G["items"]]
+assert len(set(names)) == len(names) == len(list(csv.DictReader(open("data/raw/guide.csv", encoding="utf-8"))))
+assert set(pics) <= set(names) and {p[0] for h in H for p in C[h]["places"]} <= set(names)
+for g in G["items"]:
+    assert g["h"] in H and g["t"] in D["interest"] and len(g["s"]) == 2 and all(len(s) > 60 for s in g["s"]), g["n"]
+    if "p" in g:
+        lo, hi, cur, *what, src = g["p"]
+        assert 0 <= lo <= hi and cur in G["rates"] and all(what) and G["sources"][src][1].startswith("https://"), g["n"]
 missing += [p["p"] for p in pics.values() if ("file" not in p or p["p"] in credits) and not os.path.exists(f"assets/photos/{p['p']}.jpg")]
 if any("file" in p for p in pics.values()) and not credits:
     missing.append("credits.js")
 assert not missing, f"run python analysis/photos.py first, missing: {missing}"
-print("OK: 11 countries, 14 years,", n, "complete origins, page text matches the data")
+print("OK: 11 countries, 14 years,", n, "complete origins,", len(names), "guide entries, page text matches the data")
