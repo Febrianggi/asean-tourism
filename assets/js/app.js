@@ -11,8 +11,8 @@ const usd = (x) => "US$" + (x >= 1e6 ? big(x) : nf(x));
 const name = (k) => D.origins[k][lang];
 const icon = (k) => `<svg class="ic" viewBox="0 0 256 256" aria-hidden="true">${ICON[k]}</svg>`;
 // Photos load one by one: a tile holds the place, and the file is fetched only when that tile comes into view.
-const got = new Set(), wide = (h) => `assets/photos/${h}${innerWidth <= 760 ? "-m" : ""}.webp`;
-const photo = (src) => `<img ${got.has(src) ? "" : "data-"}src="${src}" alt="" draggable="false">`, poster = (h) => photo(`assets/photos/${h}-s.webp`);
+const got = new Set(), wide = (h) => `assets/photos/${PHOTOS[h].file}${innerWidth <= 760 ? "-m" : ""}.webp`;
+const photo = (src) => `<img ${got.has(src) ? "" : "data-"}src="${src}" alt="" draggable="false">`, poster = (h) => photo(`assets/photos/${PHOTOS[h].file}-s.webp`);
 const eye = new IntersectionObserver((all) => all.forEach(({ target: e, isIntersecting }) => {
   if (!isIntersecting) return;
   eye.unobserve(e); got.add(e.dataset.src); e.classList.add("fade"); e.src = e.dataset.src; e.removeAttribute("data-src");
@@ -22,7 +22,7 @@ const THEMES = { heritage: ["Tempat bersejarah", "Historic places"], nature: ["A
 const KINDS = { ...THEMES, spot: ["Ikonik dan spot foto", "Icons and photo spots"], fun: ["Hiburan", "Entertainment"], park: ["Taman bermain", "Theme parks"] };
 const theme = (t) => L(...KINDS[t]);
 // the photo of a place or dish; without one (or without its credit) the card shows an icon
-const pic = (n) => { const p = PICS[n]; return p && (!p.file || CREDITS[p.p]) ? `assets/photos/${p.p.replace(/-s$/, "")}` : null; };
+const pic = (n) => { const p = PICS[n]; return p && (!p.file || CREDITS[p.p]) ? `assets/photos/${p.p || PHOTOS[p.same].file}` : null; };
 const art = (n, t, full) => (pic(n) ? photo(`${pic(n)}${full ? "" : "-s"}.webp`) : `<span class="pic">${icon(t)}</span>`);
 const NODATA = () => L("tidak ada data", "no data");
 
@@ -434,7 +434,7 @@ function roll(at = []) {
 
 // each tab loads its own data the first time it is opened
 const PACK = ["guide", "pics", "credits", "reviews"], NEED = { overview: ["map"], explore: PACK, plan: PACK, local: PACK, reviews: PACK, places: ["pics", "credits"], method: ["guide", "pics", "credits"] }, coming = {};
-const load = (f) => (coming[f] ??= new Promise((ok, no) => { const s = document.createElement("script"); s.src = `assets/${f}.js`; s.onload = ok; s.onerror = () => { delete coming[f]; s.remove(); no(); }; document.head.append(s); }));
+const load = (f) => (coming[f] ??= new Promise((ok, no) => { const s = document.createElement("script"); s.src = `assets/data/${f}.js`; s.onload = ok; s.onerror = () => { delete coming[f]; s.remove(); no(); }; document.head.append(s); }));
 // the big photos next to the questions wait until that part of the page is close
 new IntersectionObserver((e, o) => { if (e.some((x) => x.isIntersecting)) { near = true; ask?.(asked); o.disconnect(); } }, { rootMargin: "300px" }).observe($("#stage"));
 

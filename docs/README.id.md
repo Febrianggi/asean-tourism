@@ -1,6 +1,6 @@
 # Perbandingan Pariwisata 11 Negara ASEAN: Manfaat, Visa, Biaya, dan Minat
 
-[English](README.md)
+[English](../README.md) · [Changelog](CHANGELOG.id.md) · [Panduan data](DATA.id.md)
 
 Landing page dan dashboard yang membandingkan manfaat pariwisata bagi tiap negara ASEAN, siapa yang bisa masuk tanpa visa, biaya per hari, tempat yang dicari orang, dan negara yang cocok untuk seorang wisatawan.
 
@@ -82,6 +82,25 @@ Bentuk peta berasal dari Natural Earth lewat [world-atlas](https://github.com/to
 - Perjalanan dalam negeri dihitung berbeda di tiap negara, dan baru Indonesia, Malaysia, Thailand, Vietnam, dan Filipina yang angkanya ada di sini. Sembilan tempat punya tiket warga yang bersumber. Harga itu menggantikan harga turis asing kalau paspor yang dipilih di Akses berasal dari negara tersebut. Ongkos dan jadwal perjalanan tidak tersedia.
 - Ulasan baru mencakup Thailand, pantai Indonesia, dan sembilan bandara di Thailand, Vietnam, dan Malaysia, karena data ulasan terbuka untuk negara lain belum ditemukan. Yang disimpan hanya jumlahnya: tanpa teks ulasan dan tanpa nama pengulas. Sampel pantai punya jumlah ulasan yang sama untuk tiap bintang, jadi tidak ada nilai rata-ratanya. Topik dicari dengan kata kunci, jadi sebagian kecil ulasan bisa salah kelompok.
 - Aturan visa bisa berubah. Cek ke kedutaan sebelum berangkat.
+
+## Struktur repo
+
+```
+index.html            halamannya
+sw.js                 menyimpan foto dan font di perangkat
+assets/
+  css/                tampilan
+  js/                 kode halaman, pembuka, dan ikon
+  data/               data yang dibaca halaman
+  photos/<negara>/    foto, satu folder per negara
+  fonts/              Manrope dan Newsreader
+data/raw/             data sumber
+analysis/             skrip yang membuat data, peta, dan foto
+tests/                pemeriksaan data
+docs/                 changelog, panduan data, dan README bahasa Indonesia
+```
+
+Isi tiap berkas data dijelaskan di [panduan data](DATA.id.md). Semua perubahan dicatat di [changelog](CHANGELOG.id.md).
 
 ## Menjalankan
 

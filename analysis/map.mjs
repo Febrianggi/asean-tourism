@@ -24,4 +24,4 @@ for (const f of feature(topo, topo.objects.countries).features) {
   if (ids[f.id]) out.hosts[ids[f.id]] = d;
   else out.land += d;
 }
-fs.writeFileSync("assets/map.js", "window.MAP=" + JSON.stringify(out) + ";\n");
+fs.writeFileSync("assets/data/map.js", "window.MAP=" + JSON.stringify(out) + ";\n");

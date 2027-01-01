@@ -1,6 +1,6 @@
 # Comparing Tourism Across the 11 ASEAN Countries: Benefits, Visas, Costs and Interests
 
-[Bahasa Indonesia](README.id.md)
+[Bahasa Indonesia](docs/README.id.md) · [Changelog](docs/CHANGELOG.md) · [Data guide](docs/DATA.md)
 
 A landing page and dashboard that compare what tourism brings each ASEAN country, who can enter without a visa, what a day costs, which places people look up, and which country fits a given traveller.
 
@@ -82,6 +82,25 @@ Map shapes come from Natural Earth through [world-atlas](https://github.com/topo
 - Domestic travel is counted differently in each country, and only Indonesia, Malaysia, Thailand, Viet Nam and the Philippines have a figure here. Nine places have a sourced resident ticket. It replaces the foreign price when the passport chosen in Access is from that country. No fares or timetables are included.
 - Reviews cover Thailand, Indonesian beaches and nine airports in Thailand, Viet Nam and Malaysia, because no open review data was found for the rest. Only counts are stored: no review text and no reviewer names. The beach sample has the same number of reviews for each star, so it gives no average rating. Topics are found by keyword, so a few reviews land in the wrong one.
 - Visa rules change. Check the embassy before you travel.
+
+## Repo structure
+
+```
+index.html            the page
+sw.js                 keeps photos and fonts on the device
+assets/
+  css/                styles
+  js/                 the page code, the opening and the icons
+  data/               data read by the page
+  photos/<country>/   photos, one folder per country
+  fonts/              Manrope and Newsreader
+data/raw/             source data
+analysis/             scripts that build the data, map and photos
+tests/                check of the data
+docs/                 changelog, data guide and the Indonesian README
+```
+
+What each data file holds is described in the [data guide](docs/DATA.md). Every change is listed in the [changelog](docs/CHANGELOG.md).
 
 ## Run it
 

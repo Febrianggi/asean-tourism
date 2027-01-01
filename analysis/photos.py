@@ -1,15 +1,14 @@
-"""Downloads every photo the page uses into assets/photos/. Run from the repo root: python analysis/photos.py
-It can be run again at any time: files that are already there are skipped.
-Photos are saved as small WebP files. A .jpg from an earlier version is converted instead of downloaded again, then removed.
-assets/photos.js   country and theme photos from Unsplash: wide (1440), for phones (-m, 800) and as a card (-s)
-assets/pics.js     one photo per place or dish, from Unsplash (img) or Wikimedia Commons (file): full and as a card (-s)
-assets/credits.js  is written here: author and licence of each Wikimedia Commons photo."""
-import html, io, json, os, re, time, urllib.error, urllib.parse, urllib.request
+"""Downloads every photo the page uses into assets/photos/<country>/. Run from the repo root: python analysis/photos.py
+It can be run again at any time: files that are already there are skipped. Photos are saved as small WebP files.
+assets/data/photos.js   the cover of each country and theme, from Unsplash: wide (1440), for phones (-m, 800) and as a card (-s)
+assets/data/pics.js     one photo per place or dish, from Unsplash (img) or Wikimedia Commons (file): full and as a card (-s)
+assets/data/credits.js  is written here: author and licence of each Wikimedia Commons photo."""
+import glob, html, io, json, os, re, time, urllib.error, urllib.parse, urllib.request
 
 from PIL import Image, ImageOps
 
 OUT, UA = "assets/photos/", {"User-Agent": "asean-tourism/1.0 (https://github.com/Febrianggi/asean-tourism)"}
-load = lambda name, var: json.loads(open(f"assets/{name}.js", encoding="utf-8").read()[len(f"window.{var}="):].rstrip(";\n"))
+load = lambda name, var: json.loads(open(f"assets/data/{name}.js", encoding="utf-8").read()[len(f"window.{var}="):].rstrip(";\n"))
 
 
 def get(url):
@@ -27,36 +26,41 @@ def get(url):
 WIDE = {"": (1440, 900, 62), "-m": (800, 1000, 56)}
 CARD = {"-s": (320, 400, 66)}
 PLACE = {"": (800, 600, 66), "-s": (360, 270, 62)}
-keep, before = set(), sum(e.stat().st_size for e in os.scandir(OUT)) if os.path.isdir(OUT) else 0
+keep = set()
 
 
-def save(name, url, sizes, old=""):
-    """One source photo, cropped and written in every size. `old` is the ending of the earlier .jpg."""
+def save(name, url, sizes):
+    """One source photo, cropped and written in every size."""
     paths = {f"{OUT}{name}{end}.webp": size for end, size in sizes.items()}
     keep.update(paths)
     if all(map(os.path.exists, paths)):
         return
-    jpg = f"{OUT}{name}{old}.jpg"
-    if os.path.exists(jpg):
-        data = open(jpg, "rb").read()
-    else:
-        data = get(url)
-        time.sleep(0.5)
-    photo = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
+    photo = ImageOps.exif_transpose(Image.open(io.BytesIO(get(url)))).convert("RGB")
+    os.makedirs(os.path.dirname(OUT + name), exist_ok=True)
     for path, (w, h, quality) in paths.items():
         part = min(1, photo.width / w, photo.height / h)  # never enlarge
         ImageOps.fit(photo, (round(w * part), round(h * part)), Image.LANCZOS).save(path, quality=quality, method=6)
-    print(name, "converted" if os.path.exists(jpg) else "downloaded", sum(map(os.path.getsize, paths)) // 1024, "KB")
+    print(name, sum(map(os.path.getsize, paths)) // 1024, "KB")
+    time.sleep(0.5)
 
 
 os.makedirs(OUT, exist_ok=True)
 photos, pics = load("photos", "PHOTOS"), load("pics", "PICS")
 unsplash = lambda img, size: f"https://images.unsplash.com/photo-{img}?{size}&fit=crop&q=75&fm=jpg"
-for name, p in photos.items():
-    save(name, unsplash(p["img"], "w=1920&h=1200"), WIDE)
-    save(name, unsplash(p["img"], "w=640&h=800"), CARD, old="-s")
+# photos that an earlier version saved side by side move into the folder of their country
+flat = {k: p["file"] for k, p in photos.items()} | {os.path.basename(p["p"]): p["p"] for p in pics.values() if "p" in p}
+for old, new in flat.items():
+    for a, b in ((f"{OUT}{old}{i}{end}.webp", f"{OUT}{new}{end}.webp") for i in ("-b", "") for end in ("", "-m", "-s")):
+        if os.path.exists(a) and not os.path.exists(b):
+            os.makedirs(os.path.dirname(b), exist_ok=True)
+            os.replace(a, b)
+if os.path.exists("assets/credits.js"):  # written to assets/data/ now
+    os.remove("assets/credits.js")
+for p in photos.values():
+    save(p["file"], unsplash(p["img"], "w=1920&h=1200"), WIDE)
+    save(p["file"], unsplash(p["img"], "w=640&h=800"), CARD)
 for p in pics.values():
-    if "img" in p and not p["p"].endswith("-s"):  # -s: the card of a country or theme above
+    if "img" in p:
         save(p["p"], unsplash(p["img"], "w=960&h=720"), PLACE)
 
 files = {p["file"].replace("_", " "): p for p in pics.values() if "file" in p}
@@ -79,15 +83,15 @@ for i in range(0, len(titles), 25):
         by = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", meta.get("Artist", "")))).strip()
         by = re.sub(r"\[\S+ ([^\]]+)\]", r"\1", by)  # a wiki link keeps only its text
         credits[files[title]["p"]] = {"by": by[:80] or "Wikimedia Commons", "lic": licence, "url": meta.get("LicenseUrl", ""), "page": info["descriptionurl"]}
-with open("assets/credits.js", "w", encoding="utf-8", newline="\n") as f:
+with open("assets/data/credits.js", "w", encoding="utf-8", newline="\n") as f:
     f.write("window.CREDITS=" + json.dumps(credits, ensure_ascii=False, sort_keys=True).replace("}, ", "},\n") + ";\n")
-# photos that no page uses any more: converted .jpg files and photos that were replaced by a better one
-gone = sorted(f for f in os.listdir(OUT) if f.endswith((".jpg", ".webp")) and OUT + f not in keep)
+# photos that no page uses any more
+gone = sorted(f for f in glob.glob(OUT + "**/*.webp", recursive=True) if f.replace(os.sep, "/") not in keep)
 for f in gone:
-    os.remove(OUT + f)
+    os.remove(f)
 if gone:
     print(f"removed {len(gone)} files that are no longer used:", ", ".join(gone[:8]) + (" and more" if len(gone) > 8 else ""))
 for s in skipped:
     print("left out, the page shows an icon instead:", s)
-after = sum(e.stat().st_size for e in os.scandir(OUT))
-print(f"OK: {len(keep)} photo files, {len(credits)} with a Wikimedia Commons credit, {before / 1e6:.1f} MB before, {after / 1e6:.1f} MB now")
+size = sum(os.path.getsize(f) for f in keep if os.path.exists(f))
+print(f"OK: {len(keep)} photo files, {len(credits)} with a Wikimedia Commons credit, {size / 1e6:.1f} MB")

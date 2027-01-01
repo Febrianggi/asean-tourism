@@ -1,4 +1,4 @@
-"""Summarises three open review sets into assets/reviews.js. No review text and no reviewer name is stored.
+"""Summarises three open review sets into assets/data/reviews.js. No review text and no reviewer name is stored.
 Clone these into one folder first, then run: python analysis/reviews.py <folder>
 https://github.com/S09Z/IS_Project_Thailand_Tourism_Recommendation
 https://github.com/calich88/Dataset-Airport-Reviews
@@ -42,5 +42,5 @@ for label in ("Positive", "Negative"):
 coast.update(total=len(c), places=int(c.name.nunique()), provinces=int(c.province.nunique()))
 
 out = json.dumps(dict(thai=thai, airports=airports, coast=coast), ensure_ascii=False, separators=(",", ":")).replace("]],[", "]],\n[")
-open("assets/reviews.js", "w", encoding="utf-8", newline="\n").write("window.REVIEWS=" + out + ";\n")
+open("assets/data/reviews.js", "w", encoding="utf-8", newline="\n").write("window.REVIEWS=" + out + ";\n")
 print(len(thai), "attractions,", len(airports), "airports,", coast)

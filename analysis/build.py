@@ -1,4 +1,4 @@
-"""Turns data/raw/*.csv into assets/data.js. Run from the repo root: python analysis/build.py"""
+"""Turns data/raw/*.csv into assets/data/data.js. Run from the repo root: python analysis/build.py"""
 import json
 import numpy as np
 import pandas as pd
@@ -117,10 +117,10 @@ interest = {t: int(best[t].median()) for t in themes}
 origins = {o: dict(en=places.name_en[o], id=places.name_id[o], visa={h: rule[(o, h)] for h in H if h != o}, km={h: round(km(o, h)) for h in H if h != o}) for o in places.index}
 out = dict(hosts=H, years=list(map(int, total.columns)), asean=[int(x) for x in total.loc["ASEAN"]], countries=C, origins=origins,
            gravity=gravity, ratings=ratings, segments=segments, interest=interest, passports=visa.Passport.nunique())
-reviews = json.loads(open("assets/reviews.js", encoding="utf-8").read()[len("window.REVIEWS="):].rstrip(";\n"))
+reviews = json.loads(open("assets/data/reviews.js", encoding="utf-8").read()[len("window.REVIEWS="):].rstrip(";\n"))
 out["count"] = dict(guide=sum(1 for _ in open("data/raw/guide.csv", encoding="utf-8")) - 1, hubs=sum(1 for _ in open("data/raw/hubs.csv", encoding="utf-8")) - 1,
                     thai=len(reviews["thai"]), clean=reviews["coast"]["negative"]["topics"][0][1])
-open("assets/data.js", "w", encoding="utf-8").write("window.DATA=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
+open("assets/data/data.js", "w", encoding="utf-8").write("window.DATA=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
 
 # travel guide: our own text, with a price only where a source gives one
 guide, sources, rates = (pd.read_csv(f"data/raw/{f}.csv", keep_default_na=False) for f in ("guide", "guide_sources", "guide_rates"))
@@ -133,7 +133,7 @@ home = {h: dict(trips=next(([r.year, r.trips, [r.unit_id, r.unit_en], r.src] for
 items = [dict(n=g["name"], h=g["iso2"], t=g["theme"], a=[g["area_id"], g["area_en"]], s=[g["id"], g["en"]],
               **(dict(p=[float(g["low"]), float(g["high"]), g["cur"], g["for_id"], g["for_en"], g["src"]]) if g["low"] != "" else {}),
               **({"c": g["hub"]} if g["hub"] else {}), **({"d": 1} if g["day"] else {}), **({"l": LOCAL[g["name"]]} if g["name"] in LOCAL else {})) for g in guide.to_dict("records")]
-with open("assets/guide.js", "w", encoding="utf-8", newline="\n") as f:
+with open("assets/data/guide.js", "w", encoding="utf-8", newline="\n") as f:
     f.write("window.GUIDE=" + json.dumps(dict(items=items, home=home, hubs={x[0]: [x[1], [x[2], x[3]], x[4], x[5], x[6], x[7]] for x in hubs.itertuples(index=False)}, rates=dict(zip(rates.cur, map(float, rates.per_usd))), sources={k: [n, u] for k, n, u in sources.itertuples(index=False)}), ensure_ascii=False, separators=(",", ":")).replace("},{", "},\n{") + ";\n")
 
 if __name__ == "__main__":
