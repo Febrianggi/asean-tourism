@@ -68,6 +68,8 @@ for g in G["items"]:
 missing += [p["p"] for p in pics.values() if ("file" not in p or p["p"] in credits) and not os.path.exists(f"assets/photos/{p['p']}.jpg")]
 if any("file" in p for p in pics.values()) and not credits:
     missing.append("credits.js")
+hub = {k: v[0] for k, v in G["hubs"].items()}
+assert all("c" not in g or hub[g["c"]] == g["h"] for g in G["items"]) and set(hub) == {g["c"] for g in G["items"] if "c" in g}
 lost = [n for n in names if n not in pics or ("file" in pics[n] and pics[n]["p"] not in credits)]
 if lost:
     print("no photo yet:", ", ".join(lost))

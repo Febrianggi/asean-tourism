@@ -1,0 +1,82 @@
+hub,iso2,id,en,lat,lon,land,post
+Bandar Seri Begawan,BN,Bandar Seri Begawan,Bandar Seri Begawan,4.89,114.94,Brunei,Bandar Seri Begawan
+Kuala Belait,BN,Kuala Belait,Kuala Belait,4.58,114.23,Brunei,
+Bali,ID,Bali,Bali,-8.65,115.22,Bali,Bali
+Bandung,ID,Bandung,Bandung,-6.92,107.61,Jawa,Bandung
+Yogyakarta,ID,Yogyakarta,Yogyakarta,-7.8,110.36,Jawa,
+Jakarta,ID,Jakarta,Jakarta,-6.21,106.85,Jawa,Jakarta
+Makassar,ID,Makassar,Makassar,-5.15,119.43,Sulawesi,
+Padang,ID,Padang,Padang,-0.95,100.35,Sumatra,
+Surabaya,ID,Surabaya,Surabaya,-7.25,112.75,Jawa,Surabaya
+Labuan Bajo,ID,Labuan Bajo,Labuan Bajo,-8.5,119.89,Flores,
+Malang,ID,Malang,Malang,-7.98,112.63,Jawa,
+Medan,ID,Medan,Medan,3.58,98.67,Sumatra,Medan
+Manado,ID,Manado,Manado,1.48,124.85,Sulawesi,
+Palembang,ID,Palembang,Palembang,-2.92,104.75,Sumatra,
+Semarang,ID,Semarang,Semarang,-6.99,110.42,Jawa,
+Surakarta,ID,Surakarta,Surakarta,-7.56,110.83,Jawa,
+Batam,ID,Batam,Batam,1.15,104.02,Batam,
+Banyuwangi,ID,Banyuwangi,Banyuwangi,-8.23,114.36,Jawa,
+Sorong,ID,Sorong,Sorong,-0.88,131.26,Papua,
+Siem Reap,KH,Siem Reap,Siem Reap,13.36,103.86,Cambodia,Siem Reap
+Phnom Penh,KH,Phnom Penh,Phnom Penh,11.56,104.92,Cambodia,Phnom Penh
+Sihanoukville,KH,Sihanoukville,Sihanoukville,10.61,103.53,Cambodia,Sihanoukville
+Battambang,KH,Battambang,Battambang,13.1,103.2,Cambodia,
+Kampot,KH,Kampot,Kampot,10.61,104.18,Cambodia,
+Koh Kong,KH,Koh Kong,Koh Kong,11.62,102.98,Cambodia,
+Luang Prabang,LA,Luang Prabang,Luang Prabang,19.89,102.15,Laos,Luang Prabang
+Vientiane,LA,Vientiane,Vientiane,17.97,102.6,Laos,Vientiane
+Pakse,LA,Pakse,Pakse,15.12,105.8,Laos,
+Phonsavan,LA,Phonsavan,Phonsavan,19.45,103.19,Laos,
+Savannakhet,LA,Savannakhet,Savannakhet,16.57,104.76,Laos,
+Vang Vieng,LA,Vang Vieng,Vang Vieng,18.92,102.45,Laos,
+Yangon,MM,Yangon,Yangon,16.81,96.16,Myanmar,Yangon
+Mandalay,MM,Mandalay,Mandalay,21.97,96.08,Myanmar,
+Bagan,MM,Bagan,Bagan,21.17,94.86,Myanmar,
+Inle Lake,MM,Danau Inle,Inle Lake,20.66,96.93,Myanmar,
+Mawlamyine,MM,Mawlamyine,Mawlamyine,16.49,97.63,Myanmar,
+Mergui,MM,Mergui,Mergui,12.44,98.6,Myanmar,
+Ngapali,MM,Ngapali,Ngapali,18.47,94.37,Myanmar,
+George Town,MY,George Town,George Town,5.41,100.34,Peninsular,Penang
+Kuala Lumpur,MY,Kuala Lumpur,Kuala Lumpur,3.14,101.69,Peninsular,Kuala Lumpur
+Kota Kinabalu,MY,Kota Kinabalu,Kota Kinabalu,5.97,116.07,Borneo,Kota Kinabalu
+Ipoh,MY,Ipoh,Ipoh,4.58,101.08,Peninsular,
+Johor Bahru,MY,Johor Bahru,Johor Bahru,1.47,103.76,Peninsular,
+Kuching,MY,Kuching,Kuching,1.55,110.33,Borneo,
+Malacca City,MY,Melaka,Malacca,2.2,102.24,Peninsular,Melaka
+Cameron Highlands,MY,Cameron Highlands,Cameron Highlands,4.46,101.38,Peninsular,
+Langkawi,MY,Langkawi,Langkawi,6.32,99.85,Langkawi,Langkawi
+Mulu,MY,Mulu,Mulu,4.05,114.81,Borneo,
+Perhentian,MY,Perhentian,Perhentian,5.83,102.55,Perhentian,
+Manila,PH,Manila,Manila,14.6,120.98,Luzon,Manila
+Cebu City,PH,Cebu,Cebu,10.32,123.89,Cebu,Cebu
+Davao City,PH,Davao,Davao,7.07,125.61,Mindanao,Davao
+Iloilo City,PH,Iloilo,Iloilo,10.7,122.56,Panay,
+Palawan,PH,Palawan,Palawan,9.74,118.74,Palawan,
+Baguio,PH,Baguio,Baguio,16.42,120.59,Luzon,Baguio
+Banaue,PH,Banaue,Banaue,16.91,121.06,Luzon,
+Bohol,PH,Bohol,Bohol,9.66,123.85,Bohol,Bohol
+Boracay,PH,Boracay,Boracay,11.97,121.92,Boracay,Boracay
+Vigan,PH,Vigan,Vigan,17.57,120.39,Luzon,
+Singapore,SG,Singapura,Singapore,1.29,103.85,Singapore,Singapore
+Bangkok,TH,Bangkok,Bangkok,13.75,100.5,Thailand,Bangkok
+Chiang Mai,TH,Chiang Mai,Chiang Mai,18.79,98.98,Thailand,Chiang Mai
+Phuket,TH,Phuket,Phuket,7.89,98.4,Thailand,Phuket
+Pattaya,TH,Pattaya,Pattaya,12.93,100.88,Thailand,Pattaya
+Chiang Rai,TH,Chiang Rai,Chiang Rai,19.91,99.83,Thailand,Chiang Rai
+Krabi,TH,Krabi,Krabi,8.07,98.91,Thailand,Krabi
+Hat Yai,TH,Hat Yai,Hat Yai,7.01,100.48,Thailand,Hat Yai
+Hua Hin,TH,Hua Hin,Hua Hin,12.57,99.96,Thailand,Hua Hin
+Dili,TL,Dili,Dili,-8.56,125.57,Timor-Leste,Dili
+Ainaro,TL,Ainaro,Ainaro,-8.99,125.51,Timor-Leste,
+Baucau,TL,Baucau,Baucau,-8.47,126.46,Timor-Leste,
+Lospalos,TL,Lospalos,Lospalos,-8.52,127.0,Timor-Leste,
+Hanoi,VN,Hanoi,Hanoi,21.02,105.84,Vietnam,Hanoi
+Da Nang,VN,Da Nang,Da Nang,16.07,108.22,Vietnam,Da Nang
+Ho Chi Minh City,VN,Ho Chi Minh City,Ho Chi Minh City,10.82,106.63,Vietnam,Ho Chi Minh City
+Huế,VN,Huế,Huế,16.46,107.6,Vietnam,
+Cần Thơ,VN,Cần Thơ,Cần Thơ,10.04,105.79,Vietnam,
+Da Lat,VN,Da Lat,Da Lat,11.94,108.44,Vietnam,Da Lat
+Nha Trang,VN,Nha Trang,Nha Trang,12.25,109.19,Vietnam,
+Phú Quốc,VN,Phú Quốc,Phú Quốc,10.22,103.96,Phú Quốc,Phu Quoc
+Sa Pa,VN,Sa Pa,Sa Pa,22.34,103.84,Vietnam,

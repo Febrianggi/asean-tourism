@@ -20,6 +20,7 @@ A landing page and dashboard that compare what tourism brings each ASEAN country
 |---|---|
 | Overview | Map coloured by five measures, country details, visits per year |
 | Explore | 330 places, dishes, shows, theme parks and photo spots with a short story, an estimated cost where a source gives one, filters, a shuffle that shows unseen ones first, and a trip list with a total |
+| City guide | For 81 cities and areas: food, sights, entertainment, theme parks, photo spots and a sample day with its cost. An empty group points to the nearest entry |
 | Reviews | Star split and who came for 124 Thai attractions, what people praise and complain about at Indonesian beaches, ratings of nine airports, and links to the original reviews of every guide entry |
 | Benefits | Relative to GDP, Receipts in 2025, Spending per visit, Compared with 2019, and where visitors come from |
 | Access | Visa rule and distance for the chosen passport, openness to 198 passports, airports |
@@ -51,6 +52,7 @@ A landing page and dashboard that compare what tourism brings each ASEAN country
 | Reviewer ratings | [UCI Travel Reviews](https://doi.org/10.24432/C56K6W), CC BY 4.0 | 2018 |
 | Page views | [Wikimedia Pageviews](https://pageviews.wmcloud.org) | December 2025 to November 2026 |
 | Ticket and food prices | 56 pages and sites, listed in `data/raw/guide_sources.csv` | December 2026 to January 2027 |
+| City coordinates | [GeoNames](https://www.geonames.org), CC BY 4.0, a few set by hand | 2026 |
 | Reviews of Thai attractions | TripAdvisor, via [S09Z](https://github.com/S09Z/IS_Project_Thailand_Tourism_Recommendation), MIT | Up to July 2025 |
 | Reviews of Indonesian beaches | [ID-CoastSent](https://github.com/sandykurniawan/ID-CoastSent-Dataset), labels CC BY 4.0 | 2013 to 2025 |
 | Airport reviews | Google Maps, via [Dataset-Airport-Reviews](https://github.com/calich88/Dataset-Airport-Reviews), MIT | August 2023 to August 2026 |
@@ -64,6 +66,7 @@ Map shapes come from Natural Earth through [world-atlas](https://github.com/topo
 - Malaysia counts same-day visitors, and Brunei used another way of counting before the pandemic.
 - Receipts for 2025 are missing for Viet Nam and Myanmar. Viet Nam's visitors by origin are the ASEAN total minus the other ten countries.
 - The stories in Explore are short descriptions written for this project, not reports from a visit. 105 of the 330 entries have a sourced price for a foreign adult; the rest say there is none yet. Some sources are travel blogs, a few older than 2026, and dollar amounts use rounded exchange rates. Check the official site before you go.
+- The sample day in City guide is put together from the entries of one city. It does not know opening hours or traffic, and distances are straight lines. Timor-Leste has no dishes yet.
 - Reviews cover Thailand, Indonesian beaches and nine airports in Thailand, Viet Nam and Malaysia, because no open review data was found for the rest. Only counts are stored: no review text and no reviewer names. The beach sample has the same number of reviews for each star, so it gives no average rating. Topics are found by keyword, so a few reviews land in the wrong one.
 - Visa rules change. Check the embassy before you travel.
 

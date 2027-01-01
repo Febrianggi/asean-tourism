@@ -1,7 +1,7 @@
 "use strict";
 const D = window.DATA, M = window.MAP, $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
-const S = Object.assign({ c: "ID", metric: "arrivals", ben: "gdpShare", pass: "ID", city: 0, costc: "ID", days: 5, level: 60, rate: "", price: "food", theme: "all", pc: "all", more: false, xt: "all", xc: "all", xp: "all", saved: [], seen: [], rs: "most", rmore: false, rp: "", likes: ["heritage", "food"], w: { budget: 3, visa: 3, interest: 3, distance: 3 } }, JSON.parse(store.get("arrivals") || "{}"));
+const S = Object.assign({ c: "ID", metric: "arrivals", ben: "gdpShare", pass: "ID", city: 0, costc: "ID", days: 5, level: 60, rate: "", price: "food", theme: "all", pc: "all", more: false, xt: "all", xc: "all", xp: "all", gh: "ID", gc: "Bali", saved: [], seen: [], rs: "most", rmore: false, rp: "", likes: ["heritage", "food"], w: { budget: 3, visa: 3, interest: 3, distance: 3 } }, JSON.parse(store.get("arrivals") || "{}"));
 let lang = store.get("lang") || "id";
 const L = (id, en) => (lang === "id" ? id : en);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -32,7 +32,7 @@ const hostOpts = (cur) => opts(D.hosts.map((h) => [h, name(h)]).sort((a, b) => a
 const passOpts = (cur) => opts(Object.keys(D.origins).map((o) => [o, name(o)]).sort((a, b) => a[1].localeCompare(b[1])), cur);
 const pick = (key, label, html) => `<div class="pick"><label for="f-${key}">${label}</label><select id="f-${key}" data-key="${key}">${html}</select></div>`;
 const chip = (key, val, label, on, ic) => `<button class="chip" id="c-${key}-${val}" data-set="${key}" data-val="${val}" aria-pressed="${on}">${ic ? icon(ic) : ""}${label}</button>`;
-const BANNER = { reviews: "TH", explore: "PH", benefits: "TH", access: "SG", cost: "food", places: "beach", interest: "heritage", match: "VN", method: "nature" };
+const BANNER = { reviews: "TH", explore: "PH", plan: "beach", benefits: "TH", access: "SG", cost: "food", places: "beach", interest: "heritage", match: "VN", method: "nature" };
 const head = (t, p) => { const k = BANNER[location.hash.slice(1)] || S.c; return `<header class="head"><img src="${wide(k)}" alt=""><div><h1>${t}</h1><p>${p}</p></div><small>${esc(PHOTOS[k][lang])}</small></header>`; };
 const last = (h) => D.countries[h].arrivals.at(-1);
 
@@ -58,6 +58,24 @@ const RATED = { "Phi Phi Islands": "Maya Bay", "Ayutthaya Historical Park": "His
 const span = (a, b, u) => { const f = (x) => nf(x, x % 1 ? (u === "US$" ? +(x < 10) : x < 100 ? 2 : 0) : 0); return a === b ? (a ? u + f(a) : L("Gratis", "Free")) : `${u}${f(a)} ${L("sampai", "to")} ${f(b)}`; };
 const inUsd = (g, k) => g.p[k] / GUIDE.rates[g.p[2]], price = (g) => g.p ? span(inUsd(g, 0), inUsd(g, 1), "US$") : L("Harga belum ada", "No price yet");
 const card = (g) => `<button class="pc" id="g-${GUIDE.items.indexOf(g)}" data-open="${esc(g.n)}">${art(g.n, g.t)}<div><small>${name(g.h)}, ${theme(g.t).toLowerCase()}</small><strong>${esc(g.n)}</strong><p>${esc(L(...g.s))}</p><b${g.p ? "" : ' class="mute"'}>${price(g)}</b></div>${S.saved.includes(g.n) ? `<span class="kept">${icon("saved")}<span class="sr">${L("Tersimpan", "Saved")}</span></span>` : ""}</button>`;
+// city guide: every entry belongs to a hub, dishes without one are found all over the country
+const HUB = GUIDE.hubs, hubName = (k) => L(...HUB[k][1]), hubs = (h) => Object.keys(HUB).filter((k) => HUB[k][0] === h), own = (k) => order.filter((g) => g.c === k);
+const KIND = { food: [["food"], "Kuliner", "Food"], see: [["heritage", "nature", "beach", "city"], "Destinasi", "Places to see"], fun: [["fun"], "Hiburan", "Entertainment"], park: [["park"], "Taman bermain", "Theme parks and parks"], spot: [["spot"], "Spot foto", "Photo spots"] };
+const face = (k) => GUIDE.items.find((g) => g.n === k) || GUIDE.items.find((g) => g.c === k && g.t === "city" && pic(g.n)) || GUIDE.items.find((g) => g.c === k && pic(g.n)) || GUIDE.items.find((g) => g.c === k);
+const km = (a, b) => { const [p, q, r, s] = [HUB[a][2], HUB[a][3], HUB[b][2], HUB[b][3]].map((x) => (x * Math.PI) / 180); return 12742 * Math.asin(Math.sqrt(Math.sin((r - p) / 2) ** 2 + Math.cos(p) * Math.cos(r) * Math.sin((s - q) / 2) ** 2)); };
+function advice(k) {
+  let mine = own(k).filter((g) => g.n !== k); if (!mine.some((g) => KIND.see[0].includes(g.t))) mine = own(k); // a place like Boracay is its own sight
+  const h = HUB[k][0], out = {};
+  for (const [id, [types]] of Object.entries(KIND)) {
+    const here = mine.filter((g) => types.includes(g.t)), all = id === "food" ? [...here, ...order.filter((g) => g.h === h && g.t === "food" && !g.c)] : here;
+    const near = all.length ? null : order.filter((g) => g.h === h && g.c && g.c !== k && types.includes(g.t) && g.n !== g.c).map((g) => [km(k, g.c), g]).sort((a, b) => a[0] - b[0])[0];
+    out[id] = { all, near };
+  }
+  // one day: two places that do not need a full day, a dish at noon and in the evening a show or another dish
+  const day = (l) => l.filter((g) => !g.d), see = day([...out.see.all, ...out.spot.all].filter((g) => g.t !== "city")), walk = see[0] ? [see[0], see.slice(1).find((g) => g.t !== see[0].t) || see[1]] : [], [eat, eat2] = out.food.all;
+  out.day = [[L("Pagi", "Morning"), walk[0]], [L("Makan siang", "Lunch"), eat], [L("Sore", "Afternoon"), walk[1]], [L("Malam", "Evening"), day(out.fun.all)[0] || eat2]].filter((x) => x[1]);
+  return out;
+}
 let order = [], seen12 = 12;
 // unseen items come first, and neighbours come from different countries
 function mix() {
@@ -72,7 +90,7 @@ function open(n) {
   d.innerHTML = `<div class="shot">${art(n, g.t)}<button class="tool" id="shut" data-shut aria-label="${L("Tutup", "Close")}">${icon("x")}</button></div><div class="tell"><p class="mute">${[theme(g.t), L(...g.a), name(g.h)].filter((x, i, a) => x && a.indexOf(x) === i).join(", ")}</p><h2 id="dt">${esc(n)}</h2><p class="story">${esc(L(...g.s))}</p>
     <dl class="facts">${g.p ? `<div><dt>${L("Perkiraan biaya", "Estimated cost")}</dt><dd>${price(g)}${g.p[1] && g.p[2] !== "USD" ? `<br><span class="small mute">${span(g.p[0], g.p[1], g.p[2] + " ")}</span>` : ""}${rate > 0 && g.p[1] ? `<br><span class="small mute">${span(inUsd(g, 0) * rate, inUsd(g, 1) * rate, L("Rp", ""))}</span>` : ""}</dd></div><div><dt>${L("Untuk", "Covers")}</dt><dd>${esc(L(g.p[3], g.p[4]))}</dd></div><div><dt>${L("Sumber harga", "Price source")}</dt><dd><a href="${esc(src[1])}">${esc(src[0])}</a></dd></div>` : `<div><dt>${L("Perkiraan biaya", "Estimated cost")}</dt><dd>${L("Belum ada sumber harga", "No sourced price yet")}</dd></div>`}${rated ? `<div><dt>${L("Ulasan TripAdvisor", "TripAdvisor reviews")}</dt><dd><a href="${esc(rated[3])}">${esc(rated[0])}</a><br>${nf(mean(rated[4]), 2)} ${L("dari", "from")} ${nf(add(rated[4]))} ${L("ulasan", "reviews")}</dd></div>` : ""}</dl>
     <div class="acts"><button class="btn" id="keep" data-keep="${esc(n)}" aria-pressed="${kept}">${icon(kept ? "saved" : "save")}${kept ? L("Hapus dari rencana", "Remove from trip") : L("Simpan ke rencana", "Save to trip")}</button></div><h3>${L("Baca ulasan dan lihat peta", "Read reviews and see the map")}</h3><div class="acts">${live(g)}</div>
-    <h3>${L("Kalau suka ini, coba juga", "If you like this, try")}</h3><div class="seg">${near.map((x) => `<button class="chip" data-open="${esc(x.n)}">${esc(x.n)}, ${name(x.h)}</button>`).join("")}</div>${c ? `<p class="small mute">${L("Foto", "Photo")}: <a href="${esc(c.page)}">${esc(c.by)}</a>, ${esc(c.lic)}</p>` : ""}</div>`;
+    ${g.c ? `<button class="btn line" id="tocity" data-go="plan" data-set="gc" data-val="${esc(g.c)}">${icon("plan")}${L(`Saran lain di ${esc(hubName(g.c))}`, `More ideas in ${esc(hubName(g.c))}`)}</button>` : ""}<h3>${L("Kalau suka ini, coba juga", "If you like this, try")}</h3><div class="seg">${near.map((x) => `<button class="chip" data-open="${esc(x.n)}">${esc(x.n)}, ${name(x.h)}</button>`).join("")}</div>${c ? `<p class="small mute">${L("Foto", "Photo")}: <a href="${esc(c.page)}">${esc(c.by)}</a>, ${esc(c.lic)}</p>` : ""}</div>`;
   if (!d.open) d.showModal(); d.scrollTop = 0;
 }
 
@@ -99,6 +117,17 @@ const VIEW = {
       <div class="xf">${pick("xc", L("Negara", "Country"), `<option value="all">${L("Semua negara", "All countries")}</option>` + hostOpts(S.xc))}${pick("xp", L("Biaya per orang", "Cost per person"), [["all", L("Berapa saja", "Any")], ["5", L("Sampai US$5", "Up to US$5")], ["10", L("Sampai US$10", "Up to US$10")], ["25", L("Sampai US$25", "Up to US$25")]].map(([v, t]) => `<option value="${v}"${S.xp === v ? " selected" : ""}>${t}</option>`).join(""))}<button class="btn" id="mix" data-mix>${icon("shuffle")}${L("Acak lagi", "Shuffle")}</button></div><p class="small mute" role="status">${L(`${all.length} pilihan cocok`, `${all.length} ${all.length === 1 ? "match" : "matches"}`)}</p></section>
     ${shown.length ? `<div class="pcs">${shown.map(card).join("")}</div>` : `<p class="card">${L("Belum ada yang cocok. Coba naikkan biaya atau pilih jenis lain.", "Nothing matches. Raise the cost or choose another type.")}</p>`}
     ${all.length > shown.length ? `<button class="btn all" id="next12" data-next>${L("Tampilkan 12 lagi", "Show 12 more")}</button>` : ""}</div>`;
+  } },
+
+  plan: { ic: "plan", n: () => L("Saran kota", "City guide"), html() {
+    if (!HUB[S.gc] || HUB[S.gc][0] !== S.gh) S.gc = hubs(S.gh)[0];
+    const k = S.gc, A = advice(k), f = face(k), rate = D.countries[S.gh].posts.find((p) => p[0] === HUB[k][5]), v = visa(S.pass, S.gh), paid = A.day.map((x) => x[1]).filter((g) => g.p), sum = (i) => paid.reduce((t, g) => t + inUsd(g, i), 0), kept = A.day.every((x) => S.saved.includes(x[1].n));
+    return head(L("Mau ke kota mana?", "Which city are you going to?"), L("Pilih tujuan, lalu lihat saran kuliner, destinasi, hiburan, taman bermain, dan spot fotonya.", "Choose a destination to get ideas for food, sights, entertainment, theme parks and photo spots.")) + `<div class="grid">
+    <section class="card"><div class="xf" style="margin-top:0">${pick("gh", L("Negara", "Country"), hostOpts(S.gh))}${pick("gc", L("Kota atau daerah", "City or area"), opts(hubs(S.gh).map((x) => [x, hubName(x)]).sort((a, b) => a[1].localeCompare(b[1])), k))}<button class="btn" id="mix" data-mix>${icon("shuffle")}${L("Saran lain", "Other ideas")}</button></div></section>
+    <div class="strip hubs" role="group" aria-label="${L("Pilih kota atau daerah", "Choose a city or area")}">${hubs(S.gh).map((x) => `<button class="poster" id="u-${hubs(S.gh).indexOf(x)}" data-set="gc" data-val="${esc(x)}" aria-pressed="${x === k}">${art(face(x).n, face(x).t)}<span>${esc(hubName(x))}</span></button>`).join("")}</div>
+    <section class="card s7 detail city"><figure>${art(f.n, f.t)}${f.n === k ? "" : `<figcaption>${esc(f.n)}</figcaption>`}</figure><div><h2>${esc(hubName(k))}</h2><p>${esc(L(...f.s))}</p><dl class="facts">${[[L("Hotel dan makan per hari, tarif resmi PBB", "Hotel and meals per day, official UN rate"), rate ? usd(rate[1] + rate[2]) : `${usd(D.countries[S.gh].median)} ${L("(nilai tengah negara)", "(country median)")}`], [L(`Masuk dengan paspor ${name(S.pass)}`, `Entry with a passport from ${name(S.pass)}`), v.t]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></div></section>
+    <section class="card s5 day"><h2>${L("Contoh satu hari", "A sample day")}</h2>${A.day.length > 1 ? "" : `<p>${L("Pilihannya belum cukup untuk menyusun satu hari. Lihat tempat terdekat di bawah.", "There are not enough entries to fill a day yet. See the nearest places below.")}</p>`}<ol>${A.day.map(([w, g], i) => `<li><button id="day-${i}" data-open="${esc(g.n)}">${art(g.n, g.t)}<span><small>${w}</small><b>${esc(g.n)}</b><small>${price(g)}</small></span></button></li>`).join("")}</ol>${paid.length ? `<p class="total">${span(sum(0), sum(1), "US$")}</p>` : ""}${A.day.length ? `<p class="small mute">${paid.length ? L(`Jumlah dari ${paid.length} pilihan yang ada harganya, per orang. `, `Total of the ${paid.length} with a known price, per person. `) : ""}${L("Urutannya hanya contoh. Cek jarak dan jam buka sebelum berangkat.", "The order is only an example. Check distances and opening hours before you go.")}</p>` : ""}${A.day.length ? `<button class="btn" id="keepday" data-keepday="${esc(JSON.stringify(A.day.map((x) => x[1].n)))}"${kept ? " disabled" : ""}>${icon(kept ? "saved" : "save")}${kept ? L("Sudah ada di rencana", "Already in your trip") : L("Simpan hari ini ke rencana", "Save this day to your trip")}</button>` : ""}</section>
+    ${Object.entries(KIND).map(([id, [, a, b]]) => { const { all, near } = A[id], few = all.slice(0, 4); return `<section class="ideas"><h2>${icon(id === "see" ? "city" : id)}${L(a, b)}${all.length > 4 ? ` <small>${L(`4 dari ${all.length}`, `4 of ${all.length}`)}</small>` : ""}</h2>${few.length ? `<div class="pcs">${few.map(card).join("")}</div>` : `<p class="card">${L("Belum ada pilihan di sini.", "Nothing here yet.")}${near ? ` ${L("Yang terdekat", "The nearest is")} <button class="link" data-open="${esc(near[1].n)}">${esc(near[1].n)}</button>, ${L(`sekitar ${nf(near[0])} km garis lurus.`, `about ${nf(near[0])} km away in a straight line.`)}` : ""}</p>`}</section>`; }).join("")}</div>`;
   } },
 
   reviews: { ic: "reviews", n: () => L("Ulasan", "Reviews"), html() {
@@ -259,6 +288,7 @@ function landing() {
     ["access", "VN", L("Seberapa mudah masuk?", "How easy is it to get in?"), L(`Paspor Indonesia bebas visa ke sepuluh negara ASEAN lainnya, selama ${Math.min(...days)} sampai ${Math.max(...days)} hari.`, `An Indonesian passport enters the other ten ASEAN countries visa free, for ${Math.min(...days)} to ${Math.max(...days)} days.`), L("Lihat akses", "See access")],
     ["cost", exp, L("Berapa biayanya?", "What does it cost?"), L(`Tarif resmi hotel dan makan di ${name(exp)} US$${nf(C[exp].median)} per hari. Di Indonesia US$${nf(C.ID.median)}.`, `The official hotel and meal rate in ${name(exp)} is US$${nf(C[exp].median)} a day. In Indonesia it is US$${nf(C.ID.median)}.`), L("Hitung biaya", "Estimate a cost")],
     ["explore", "PH", L("Mau ke mana dan makan apa?", "Where to go and what to eat?"), L(`${GUIDE.items.length} tempat dan makanan dengan cerita dan perkiraan biayanya. Simpan yang kamu suka, totalnya dihitung otomatis.`, `${GUIDE.items.length} places and dishes with their story and estimated cost. Save the ones you like and the total adds up.`), L("Mulai jelajah", "Start exploring")],
+    ["plan", "beach", L("Di kotanya bisa ngapain saja?", "What can you do in the city?"), L(`Pilih Bali, Manila, atau satu dari ${Object.keys(HUB).length} kota dan daerah, lalu dapatkan saran makan, tempat, hiburan, taman bermain, spot foto, dan contoh satu hari.`, `Choose Bali, Manila or any of ${Object.keys(HUB).length} cities and areas for food, sights, entertainment, theme parks, photo spots and a sample day.`), L("Minta saran", "Get ideas")],
     ["reviews", "TH", L("Apa kata yang sudah ke sana?", "What do visitors say?"), L(`Di pantai Indonesia, ${nf(REVIEWS.coast.negative.topics[0][1])}% keluhan menyebut kebersihan. Lihat juga ulasan ${REVIEWS.thai.length} atraksi Thailand dan sembilan bandara.`, `At Indonesian beaches, ${nf(REVIEWS.coast.negative.topics[0][1])}% of complaints mention cleanliness. See also the reviews of ${REVIEWS.thai.length} Thai attractions and nine airports.`), L("Baca ulasan", "See the reviews")],
     ["places", "beach", L("Tempat mana yang paling dicari?", "Which places do people look up?"), L(`${top[0]} memimpin dengan ${big(top[2])} pembacaan Wikipedia dalam setahun.`, `${top[0]} leads with ${big(top[2])} Wikipedia page views in a year.`), L("Lihat tempat", "See the places")],
     ["interest", "food", L("Kuliner, sejarah, atau alam?", "Food, history or nature?"), L("Kota paling banyak dicari, lalu pantai dan kuliner. Pengulas memberi nilai tertinggi untuk taman.", "Cities are looked up most, then beaches and food. Reviewers give parks the highest scores."), L("Lihat minat", "See the interests")]];
@@ -365,13 +395,15 @@ function render() {
 const save = () => store.set("arrivals", JSON.stringify(S));
 
 document.addEventListener("click", (e) => {
-  const g = e.target.closest("[data-open],[data-shut],[data-keep],[data-mix],[data-next]"), dlg = $("#dlg");
+  const g = e.target.closest("[data-open],[data-shut],[data-keep],[data-mix],[data-next],[data-keepday]"), dlg = $("#dlg");
   if (e.target === dlg) return dlg.close();
   if (g) {
     const d = g.dataset;
     if (d.open) return open(d.open);
     if ("shut" in d) return dlg.close();
     if (d.keep) { S.saved = S.saved.includes(d.keep) ? S.saved.filter((x) => x !== d.keep) : [...S.saved, d.keep]; save(); render(); const y = dlg.scrollTop; open(d.keep); dlg.scrollTop = y; return $("#keep").focus({ preventScroll: true }); }
+    if (d.keepday) { S.saved = [...new Set([...S.saved, ...JSON.parse(d.keepday)])]; save(); return render(); }
+    if ("mix" in d && location.hash === "#plan") { mix(); return render(); }
     if ("mix" in d) { const now = found().slice(0, seen12).map((x) => x.n); S.seen = [...new Set([...S.seen, ...now])]; if (S.seen.length > GUIDE.items.length - 12) S.seen = now; save(); mix(); seen12 = 12; return render(); }
     const first = found()[seen12]; seen12 += 12; render(); return $("#g-" + GUIDE.items.indexOf(first))?.focus({ preventScroll: true });
   }
@@ -383,6 +415,7 @@ document.addEventListener("click", (e) => {
   else if (d.set === "likes") S.likes = S.likes.includes(d.val) ? S.likes.filter((x) => x !== d.val) : [...S.likes, d.val];
   else S[d.set] = d.val;
   if (d.set === "xt") seen12 = 12;
+  if (d.set === "gc") { S.gh = HUB[S.gc][0]; dlg.close(); }
   if (d.go === "places") S[d.set === "pc" ? "theme" : "pc"] = "all"; // start from one filter, not two
   save();
   if (d.go) location.hash = d.go; else render();

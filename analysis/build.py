@@ -121,10 +121,12 @@ open("assets/data.js", "w", encoding="utf-8").write("window.DATA=" + json.dumps(
 
 # travel guide: our own text, with a price only where a source gives one
 guide, sources, rates = (pd.read_csv(f"data/raw/{f}.csv", keep_default_na=False) for f in ("guide", "guide_sources", "guide_rates"))
+hubs = pd.read_csv("data/raw/hubs.csv", keep_default_na=False)
 items = [dict(n=g["name"], h=g["iso2"], t=g["theme"], a=[g["area_id"], g["area_en"]], s=[g["id"], g["en"]],
-              **(dict(p=[float(g["low"]), float(g["high"]), g["cur"], g["for_id"], g["for_en"], g["src"]]) if g["low"] != "" else {})) for g in guide.to_dict("records")]
+              **(dict(p=[float(g["low"]), float(g["high"]), g["cur"], g["for_id"], g["for_en"], g["src"]]) if g["low"] != "" else {}),
+              **({"c": g["hub"]} if g["hub"] else {}), **({"d": 1} if g["day"] else {})) for g in guide.to_dict("records")]
 with open("assets/guide.js", "w", encoding="utf-8", newline="\n") as f:
-    f.write("window.GUIDE=" + json.dumps(dict(items=items, rates=dict(zip(rates.cur, map(float, rates.per_usd))), sources={k: [n, u] for k, n, u in sources.itertuples(index=False)}), ensure_ascii=False, separators=(",", ":")).replace("},{", "},\n{") + ";\n")
+    f.write("window.GUIDE=" + json.dumps(dict(items=items, hubs={x[0]: [x[1], [x[2], x[3]], x[4], x[5], x[6], x[7]] for x in hubs.itertuples(index=False)}, rates=dict(zip(rates.cur, map(float, rates.per_usd))), sources={k: [n, u] for k, n, u in sources.itertuples(index=False)}), ensure_ascii=False, separators=(",", ":")).replace("},{", "},\n{") + ";\n")
 
 if __name__ == "__main__":
     for h in H:
