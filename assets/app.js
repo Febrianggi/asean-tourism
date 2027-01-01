@@ -1,0 +1,311 @@
+"use strict";
+const D = window.DATA, M = window.MAP, $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const S = Object.assign({ c: "ID", metric: "arrivals", ben: "gdpShare", pass: "ID", city: 0, costc: "ID", days: 5, level: 60, rate: "", price: "food", theme: "all", pc: "all", more: false, likes: ["heritage", "food"], w: { budget: 3, visa: 3, interest: 3, distance: 3 } }, JSON.parse(store.get("arrivals") || "{}"));
+let lang = store.get("lang") || "id";
+const L = (id, en) => (lang === "id" ? id : en);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const nf = (x, d = 0) => x.toLocaleString(lang === "id" ? "id-ID" : "en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const big = (x) => x >= 1e9 ? nf(x / 1e9, 1) + L(" miliar", " billion") : x >= 1e6 ? nf(x / 1e6, 1) + L(" juta", " million") : nf(x);
+const usd = (x) => "US$" + (x >= 1e6 ? big(x) : nf(x));
+const name = (k) => D.origins[k][lang];
+const icon = (k) => `<svg class="ic" viewBox="0 0 256 256" aria-hidden="true">${ICON[k]}</svg>`;
+const poster = (h) => `assets/photos/${h}-s.jpg`, wide = (h) => `assets/photos/${h}.jpg`;
+const THEMES = { heritage: ["Tempat bersejarah", "Historic places"], nature: ["Alam", "Nature"], beach: ["Pantai dan pulau", "Beaches and islands"], city: ["Kota", "Cities"], food: ["Kuliner", "Food"] };
+const theme = (t) => L(...THEMES[t]);
+// places that one of our photos really shows; every other place gets an icon
+const REAL = { "Angkor Wat": "KH", Borobudur: "heritage", "Mount Bromo": "ID", "Kuala Lumpur": "MY", Bangkok: "city", Bagan: "MM", "Hạ Long Bay": "VN", "Cristo Rei of Dili": "TL", "Gardens by the Bay": "SG", "Kuang Si Falls": "LA" };
+const NODATA = () => L("tidak ada data", "no data");
+
+function visa(p, h) {
+  const v = D.origins[p].visa[h];
+  if (v == null) return { k: -1, t: L("Negara sendiri", "Home country") };
+  if (/^\d+$/.test(v)) return { k: 0, t: L(`Bebas visa ${v} hari`, `Visa free, ${v} days`) };
+  return { "visa free": { k: 0, t: L("Bebas visa", "Visa free") }, "visa on arrival": { k: 1, t: L("Visa saat tiba", "Visa on arrival") }, "e-visa": { k: 2, t: L("Visa online", "E-visa") }, eta: { k: 2, t: L("Izin online (eTA)", "Online permit (eTA)") }, "visa required": { k: 3, t: L("Urus visa dulu", "Visa before travel") }, "no admission": { k: 3, t: L("Tidak diizinkan masuk", "No admission") } }[v];
+}
+const bars = (rows, max = Math.max(...rows.map((r) => r.v ?? 0))) => `<div class="bars">${rows.map((r) => `<div class="b ${r.v == null ? "no" : ""} ${r.hi ? "hi" : ""}"><span>${esc(r.l)}${r.s ? `<small>${esc(r.s)}</small>` : ""}</span><span><i style="width:${((r.v ?? 0) / max) * 100}%"></i></span><span>${r.v == null ? NODATA() : r.t}</span></div>`).join("")}</div>`;
+const sorted = (f) => D.hosts.slice().sort((a, b) => (f(b) ?? -1) - (f(a) ?? -1));
+const opts = (list, cur) => list.map(([v, t]) => `<option value="${v}"${String(v) === String(cur) ? " selected" : ""}>${esc(t)}</option>`).join("");
+const hostOpts = (cur) => opts(D.hosts.map((h) => [h, name(h)]).sort((a, b) => a[1].localeCompare(b[1])), cur);
+const passOpts = (cur) => opts(Object.keys(D.origins).map((o) => [o, name(o)]).sort((a, b) => a[1].localeCompare(b[1])), cur);
+const pick = (key, label, html) => `<div class="pick"><label for="f-${key}">${label}</label><select id="f-${key}" data-key="${key}">${html}</select></div>`;
+const chip = (key, val, label, on, ic) => `<button class="chip" id="c-${key}-${val}" data-set="${key}" data-val="${val}" aria-pressed="${on}">${ic ? icon(ic) : ""}${label}</button>`;
+const head = (t, p) => `<div class="head"><h1 tabindex="-1">${t}</h1><p>${p}</p></div>`;
+const last = (h) => D.countries[h].arrivals.at(-1);
+
+const METRIC = {
+  arrivals: { t: () => L("Kunjungan 2025", "Visits in 2025"), f: last, s: big, n: () => L("Wisatawan internasional menurut ASEANstats. Malaysia juga menghitung pengunjung yang pulang di hari yang sama.", "International visitors, from ASEANstats. Malaysia also counts visitors who leave the same day.") },
+  receipts: { t: () => L("Uang masuk 2025", "Receipts in 2025"), f: (h) => D.countries[h].receipts, s: usd, n: () => L("Belanja wisatawan asing di negara tersebut, menurut Bank Dunia.", "What foreign visitors spent in the country, from the World Bank.") },
+  gdpShare: { t: () => L("Setara PDB", "Relative to GDP"), f: (h) => D.countries[h].gdpShare, s: (x) => nf(x, 1) + "%", n: () => L("Belanja wisatawan asing dibanding ukuran ekonomi negara. Makin besar, makin bergantung pada wisatawan.", "Foreign visitor spending compared with the size of the economy. A higher share means more dependence on visitors.") },
+  perVisitor: { t: () => L("Belanja per kunjungan", "Spending per visit"), f: (h) => D.countries[h].perVisitor, s: usd, n: () => L("Uang masuk dibagi jumlah kunjungan. Angka Malaysia rendah karena pengunjung harian ikut dihitung.", "Receipts divided by visits. Malaysia is low because same-day visitors are counted.") },
+  recovery: { t: () => L("Dibanding 2019", "Compared with 2019"), f: (h) => D.countries[h].recovery, s: (x) => nf(x) + "%", n: () => L("100% berarti kunjungan 2025 sama dengan 2019, sebelum pandemi. Cara hitung Malaysia dan Brunei berubah, jadi keduanya tidak bisa dibandingkan langsung.", "100% means 2025 visits match 2019, before the pandemic. Malaysia and Brunei changed how they count, so those two are not directly comparable.") },
+};
+const PIN = { ID: [113.5, -1], TH: [101, 15.6], VN: [108.2, 14], MY: [102.3, 4.2], SG: [103.8, 1.3], PH: [122.5, 12.5], KH: [104.9, 12.6], LA: [102.6, 19.2], MM: [95.9, 21], BN: [114.7, 4.6], TL: [125.9, -8.8] };
+
+const VIEW = {
+  overview: { ic: "home", n: () => L("Ringkasan", "Overview"), html() {
+    const m = METRIC[S.metric], vals = D.hosts.map(m.f).filter((x) => x != null), mx = Math.max(...vals), c = D.countries[S.c], a = D.asean;
+    const fill = (h) => m.f(h) == null ? "" : `style="fill:color-mix(in srgb,var(--bar) ${Math.round(18 + 82 * Math.sqrt(m.f(h) / mx))}%,var(--card))"`;
+    return head(L("Pariwisata ASEAN dalam satu layar", "ASEAN tourism at a glance"), L("Pilih negara dari foto atau peta untuk melihat rinciannya.", "Choose a country from the photos or the map to see its details.")) + `<div class="grid">
+    <dl class="kpis"><div><dd>${big(a.at(-1))}</dd><dt>${L("kunjungan pada 2025", "visits in 2025")}</dt></div><div><dd>${nf(((a.at(-1) - last("MY")) / (a[7] - D.countries.MY.arrivals[7])) * 100)}%</dd><dt>${L("dari jumlah 2019, tanpa Malaysia yang mengubah cara hitung", "of the 2019 level, leaving out Malaysia, which changed how it counts")}</dt></div><div><dd>${nf(9.7, 1)}%</dd><dt>${L("PDB ASEAN dari perjalanan dan wisata, 2024", "of ASEAN GDP from travel and tourism, 2024")}</dt></div><div><dd>${L("42 juta", "42 million")}</dd><dt>${L("pekerjaan, 2024", "jobs, 2024")}</dt></div></dl>
+    <div class="strip" role="group" aria-label="${L("Pilih negara", "Choose a country")}">${sorted(last).map((h) => `<button class="poster" id="p-${h}" data-set="c" data-val="${h}" aria-pressed="${h === S.c}"><img src="${poster(h)}" alt=""><span>${name(h)}</span></button>`).join("")}</div>
+    <section class="card s7 map"><div class="bar-head"><div><h2>${m.t()}</h2><p>${m.n()}</p></div>${pick("metric", L("Warnai peta menurut", "Colour the map by"), opts(Object.entries(METRIC).map(([k, v]) => [k, v.t()]), S.metric))}</div>
+      <svg viewBox="0 0 ${M.w} ${M.h}" role="img" aria-label="${L("Peta Asia Tenggara", "Map of Southeast Asia")}: ${esc(m.t())}"><path class="land" d="${M.land}"/>${D.hosts.map((h) => `<path class="h ${m.f(h) == null ? "none" : ""} ${h === S.c ? "on" : ""}" ${fill(h)} d="${M.hosts[h]}" data-set="c" data-val="${h}"/>`).join("")}${D.hosts.map((h) => { const [x, y] = [(PIN[h][0] - 91) * 20, (29 - PIN[h][1]) * 20]; return `<g class="pin ${h === S.c ? "on" : ""}" data-set="c" data-val="${h}"><circle cx="${x}" cy="${y}" r="7"/><text x="${x + 13}" y="${y + 7}">${name(h)}</text></g>`; }).join("")}</svg>
+      <div class="scale"><span>${m.s(Math.min(...vals))}</span><i></i><span>${m.s(mx)}</span></div></section>
+    <section class="card s5 detail"><figure><img src="${wide(S.c)}" alt=""><figcaption>${esc(PHOTOS[S.c][lang])}</figcaption></figure><div><h2>${name(S.c)}</h2><dl class="facts">${[[L("Kunjungan 2025", "Visits in 2025"), big(last(S.c))], [L("Uang masuk", "Receipts"), c.receipts ? usd(c.receipts) : NODATA()], [L("Setara PDB", "Relative to GDP"), c.gdpShare ? nf(c.gdpShare, 1) + "%" : NODATA()], [L("Pengunjung terbanyak dari", "Most visitors from"), `${name(c.top[0][0])}, ${nf(c.top[0][2], 1)}%`], [L("Biaya resmi per hari", "Official daily rate"), usd(c.median)], [L("Paling banyak dicari", "Most looked up"), esc(c.places[0][0])]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl><button class="btn" data-go="places" data-set="pc" data-val="${S.c}">${L("Lihat tempatnya", "See its places")}</button></div></section>
+    <section class="card chart"><div class="bar-head"><div><h2>${L("Kunjungan ke", "Visits to")} ${name(S.c)}, ${D.years[c.arrivals.findIndex((n) => n != null)]}${"\u2013"}2025</h2><p>${L("Geser kursor atau jari di grafik untuk membaca tiap tahun.", "Move over the chart to read each year.")}</p></div><p class="read" id="read"></p></div><svg id="line" tabindex="0" role="img" aria-label="${L("Grafik garis kunjungan per tahun", "Line chart of visits per year")}"></svg></section></div>`;
+  }, after: line },
+
+  benefits: { ic: "benefit", n: () => L("Manfaat", "Benefits"), html() {
+    const keys = ["gdpShare", "receipts", "perVisitor", "recovery"], m = METRIC[S.ben], c = D.countries[S.c];
+    return head(L("Apa untungnya bagi tiap negara?", "What does each country gain?"), L("Thailand menerima uang paling banyak, tetapi bagi Laos, Thailand, dan Kamboja wisatawan asing paling berarti dibanding ukuran ekonominya.", "Thailand earns the most, but foreign visitors matter most to Laos, Thailand and Cambodia relative to the size of their economies.")) + `<div class="grid">
+    <section class="card s7"><div class="seg" style="margin-bottom:20px">${keys.map((k) => chip("ben", k, METRIC[k].t(), k === S.ben)).join("")}</div><h2>${m.t()}</h2><p style="margin-bottom:16px">${m.n()}</p>${bars(sorted(m.f).map((h, i) => ({ l: name(h), v: m.f(h), t: m.f(h) == null ? "" : m.s(m.f(h)), hi: i === 0 })))}</section>
+    <section class="card s5"><div class="bar-head"><div><h2>${L("Dari mana pengunjungnya", "Where visitors come from")}</h2><p>${L("Delapan negara asal terbesar, 2025.", "Eight largest origins, 2025.")}</p></div>${pick("c", L("Negara tujuan", "Destination"), hostOpts(S.c))}</div>${bars(c.top.map(([o, n, p], i) => ({ l: name(o), s: big(n), v: p, t: nf(p, 1) + "%", hi: i === 0 })))}<p class="note" style="margin-top:18px">${L(`Jika pengunjung dari ${name(c.top[0][0])} berhenti datang, ${name(S.c)} kehilangan ${nf(c.top[0][2], 1)}% kunjungannya.`, `If visitors from ${name(c.top[0][0])} stopped coming, ${name(S.c)} would lose ${nf(c.top[0][2], 1)}% of its visits.`)}${S.c === "VN" ? " " + L("Angka per asal Vietnam dihitung dari selisih total ASEAN.", "Viet Nam's figures by origin are worked out from the ASEAN total.") : ""}</p></section></div>`;
+  } },
+
+  access: { ic: "access", n: () => L("Akses", "Access"), html() {
+    const KEY = [L("Bebas visa", "Visa free"), L("Visa saat tiba", "Visa on arrival"), L("Visa atau izin online", "E-visa or online permit"), L("Urus visa dulu", "Visa before travel")];
+    const open = (h) => { const c = D.countries[h]; return [c.visaFree, c.visaArrival, c.visaOnline, c.visaBefore]; }, free = D.gravity.coef.free;
+    const list = D.hosts.filter((h) => h !== S.pass).map((h) => ({ h, v: visa(S.pass, h), km: D.origins[S.pass].km[h] })).sort((a, b) => a.v.k - b.v.k || a.km - b.km);
+    return head(L("Seberapa mudah masuk?", "How easy is it to get in?"), L("Malaysia, Singapura, dan Filipina paling terbuka. Kamboja dan Timor-Leste mengandalkan visa saat tiba.", "Malaysia, Singapore and the Philippines are the most open. Cambodia and Timor-Leste rely on visas on arrival.")) + `<div class="grid">
+    <section class="card"><div class="bar-head"><div><h2>${L("Visa dan jarak dari negaramu", "Visa and distance from your country")}</h2><p>${L("Aturan per 23 Desember 2026. Jarak dihitung lurus antara titik utama tiap negara.", "Rules as of 23 December 2026. Distance is a straight line between each country's main points.")}</p></div>${pick("pass", L("Paspor", "Passport"), passOpts(S.pass))}</div>
+    <div class="vis">${list.map(({ h, v, km }) => `<div class="v"><img src="${poster(h)}" alt=""><div><b>${name(h)}</b><span class="tag ${v.k === 0 ? "free" : v.k === 3 ? "hard" : ""}">${v.t}</span><small>${nf(km)} km</small></div></div>`).join("")}</div></section>
+    <section class="card s7"><h2>${L("Paspor apa saja yang bisa masuk dengan mudah", "How many passports get in easily")}</h2><p>${L("Jumlah paspor dari 198 menurut jenis izinnya.", "Number of passports out of 198, by type of entry.")}</p><div class="key">${KEY.map((k, i) => `<span><i class="k${i}"></i>${k}</span>`).join("")}</div><div class="bars">${sorted((h) => open(h)[0]).map((h) => `<div class="b"><span>${name(h)}</span><span class="stack" role="img" aria-label="${KEY.map((k, i) => `${k}: ${open(h)[i]}`).join(", ")}">${open(h).map((n, i) => n ? `<i class="k${i}" style="flex:${n}" title="${KEY[i]}: ${n}"></i>` : "").join("")}</span><span>${open(h)[0]} ${L("bebas", "free")}</span></div>`).join("")}</div></section>
+    <section class="card s5"><h2>${L("Bandara dengan penerbangan terjadwal", "Airports with scheduled flights")}</h2><p style="margin-bottom:16px">${L("Termasuk bandara kecil. Harga tiket tidak tersedia.", "Includes small airports. Fares are not available.")}</p>${bars(sorted((h) => D.countries[h].airports).map((h, i) => ({ l: name(h), v: D.countries[h].airports, t: nf(D.countries[h].airports), hi: i === 0 })))}</section>
+    <p class="note card">${L(`Pasangan negara yang bebas visa punya sekitar ${nf((Math.exp(free[0]) - 1) * 100)}% lebih banyak kunjungan setelah jarak dan perbatasan diperhitungkan, tetapi rentang kemungkinannya lebar (${nf((Math.exp(free[1]) - 1) * 100)}% sampai ${nf((Math.exp(free[2]) - 1) * 100)}%). Ini keterkaitan, bukan bukti sebab akibat.`, `Visa-free pairs have about ${nf((Math.exp(free[0]) - 1) * 100)}% more visits once distance and borders are taken into account, but the plausible range is wide (${nf((Math.exp(free[1]) - 1) * 100)}% to ${nf((Math.exp(free[2]) - 1) * 100)}%). This is an association, not proof of cause.`)} <a href="#method">${L("Lihat uji modelnya", "See the model checks")}</a></p></div>`;
+  } },
+
+  cost: { ic: "cost", n: () => L("Biaya", "Cost"), html() {
+    const posts = D.countries[S.costc].posts; if (!posts[S.city]) S.city = 0;
+    const CAT = { food: L("Bahan makanan", "Groceries"), restaurants_hotels: L("Restoran dan hotel", "Restaurants and hotels"), transport_services: L("Angkutan umum", "Transport services"), recreation_culture: L("Hiburan dan budaya", "Recreation and culture") };
+    return head(L("Berapa biayanya?", "What does it cost?"), L("Tarif hotel dan makan tertinggi yang dibayar pemerintah AS untuk stafnya, Desember 2026. Ini patokan menengah ke atas, jadi turunkan penggesernya untuk perjalanan hemat.", "The highest hotel and meal rates the US government pays its staff, December 2026. These are mid to upper range, so move the slider down for a cheaper trip.")) + `<div class="grid">
+    <section class="card s5 form"><h2>${L("Hitung perjalananmu", "Estimate your trip")}</h2>${pick("costc", L("Negara", "Country"), hostOpts(S.costc))}${pick("city", L("Kota", "City"), opts(posts.map((p, i) => [i, p[0] + (p[3] ? ` (${p[3]})` : "")]), S.city))}
+      <div><label for="n-days">${L("Lama perjalanan (hari)", "Length of trip (days)")}</label><input id="n-days" type="number" min="1" max="60" inputmode="numeric" value="${S.days}"></div>
+      <div><label for="n-level">${L("Tingkat belanja", "Spending level")}: <output id="lv"></output></label><input id="n-level" type="range" min="30" max="100" step="5" value="${S.level}"></div>
+      <div><label for="n-rate">${L("Kurs: 1 US$ = Rp (opsional)", "Your currency per US$ (optional)")}</label><input id="n-rate" type="number" min="0" inputmode="decimal" value="${esc(S.rate)}"></div></section>
+    <section class="card s7" id="out" aria-live="polite"></section>
+    <section class="card s6"><h2>${L("Tarif resmi per hari", "Official daily rate")}</h2><p style="margin-bottom:16px">${L("Hotel, makan, dan kebutuhan kecil. Nilai tengah dari semua kota yang terdaftar.", "Hotel, meals and small expenses. Median across all listed cities.")}</p>${bars(sorted((h) => D.countries[h].median).map((h, i) => ({ l: name(h), v: D.countries[h].median, t: usd(D.countries[h].median), hi: i === 0 })))}</section>
+    <section class="card s6"><div class="bar-head"><div><h2>${L("Harga dibanding rata-rata dunia", "Prices compared with the world average")}</h2><p>${L("Dunia = 100, tahun 2021.", "World = 100, year 2021.")}</p></div>${pick("price", L("Jenis harga", "Price type"), opts(Object.entries(CAT), S.price))}</div>${bars(sorted((h) => D.countries[h].prices[S.price]).map((h, i) => ({ l: name(h), v: D.countries[h].prices[S.price], t: D.countries[h].prices[S.price] == null ? "" : nf(D.countries[h].prices[S.price]), hi: i === 0 })))}</section></div>`;
+  }, after: costOut },
+
+  places: { ic: "places", n: () => L("Tempat", "Places"), html() {
+    const all = D.hosts.flatMap((h) => D.countries[h].places.map(([n, t, v, a]) => ({ h, n, t, v, a }))).filter((p) => (S.theme === "all" || p.t === S.theme) && (S.pc === "all" || p.h === S.pc)).sort((a, b) => b.v - a.v);
+    const url = (p) => `https://en.wikipedia.org/wiki/${encodeURIComponent(p.a)}`, rest = all.slice(0, S.more ? 99 : 12);
+    return head(L("Tempat yang paling banyak dicari", "The most looked-up places"), L("Diurutkan dari pembacaan halaman Wikipedia bahasa Inggris, Desember 2025 sampai November 2026. Ini bukan jumlah kunjungan. Dari tiap negara dipilih paling banyak sebelas tempat dan makanan terkenal.", "Ranked by English Wikipedia page views, December 2025 to November 2026. This is not a count of visits. Up to eleven well-known places and dishes were chosen per country.")) + `<div class="grid">
+    <section class="card"><div class="bar-head" style="margin:0"><div><span class="lab">${L("Jenis", "Type")}</span><div class="seg">${chip("theme", "all", L("Semua", "All"), S.theme === "all")}${Object.keys(THEMES).map((t) => chip("theme", t, theme(t), S.theme === t, t)).join("")}</div></div>${pick("pc", L("Negara", "Country"), `<option value="all">${L("Semua negara", "All countries")}</option>` + hostOpts(S.pc))}</div></section>
+    ${all.length ? "" : `<p class="card">${L("Tidak ada tempat untuk pilihan ini. Pilih jenis atau negara lain.", "No places match. Choose another type or country.")}</p>`}
+    ${rest.length ? `<section class="card pl">${rest.map((p, i) => `<a class="p" href="${url(p)}"><b>${i + 1}</b>${REAL[p.n] ? `<img src="${poster(REAL[p.n])}" alt="">` : `<span class="pic">${icon(p.t)}</span>`}<div><strong>${esc(p.n)}</strong><small>${name(p.h)}, ${theme(p.t).toLowerCase()}</small><i style="width:${(p.v / all[0].v) * 100}%"></i></div><span class="num">${nf(p.v)}</span></a>`).join("")}${all.length > 12 ? `<button class="btn" id="more" data-toggle="more">${S.more ? L("Tampilkan lebih sedikit", "Show fewer") : L(`Tampilkan semua ${all.length}`, `Show all ${all.length}`)}</button>` : ""}</section>` : ""}</div>`;
+  } },
+
+  interest: { ic: "interest", n: () => L("Minat", "Interests"), html() {
+    const RT = { "parks and picnic spots": "Taman dan tempat piknik", beaches: "Pantai", "religious sites": "Tempat ibadah", resorts: "Resor", theaters: "Teater", "dance clubs": "Klub malam", "juice bars": "Kedai jus", museums: "Museum", "art galleries": "Galeri seni", restaurants: "Restoran" };
+    const th = Object.entries(D.interest).sort((a, b) => b[1] - a[1]);
+    return head(L("Apa yang diperhatikan wisatawan?", "What do visitors pay attention to?"), L("Kota paling banyak dicari, disusul pantai dan kuliner. Namun saat menilai, pengulas memberi skor tertinggi untuk taman dan pantai, sedangkan restoran paling rendah.", "Cities are looked up most, followed by beaches and food. When people leave ratings, though, parks and beaches score highest and restaurants lowest.")) + `<div class="grid">
+    <div class="th">${th.map(([t, v]) => `<div class="t"><img src="${poster(t)}" alt=""><div><strong>${theme(t)}</strong><b>${nf(v)}</b><span class="small mute">${L("kali dibaca setahun", "page views in a year")}</span></div></div>`).join("")}</div>
+    <section class="card s7"><h2>${L("Nilai dari 980 pengulas TripAdvisor", "Ratings from 980 TripAdvisor reviewers")}</h2><p style="margin-bottom:16px">${L("Rata-rata dari 0 (sangat buruk) sampai 4 (sangat baik), untuk tempat di Asia Timur.", "Average from 0 (terrible) to 4 (excellent), for places in East Asia.")}</p>${bars(D.ratings.map(([k, v], i) => ({ l: L(RT[k], k[0].toUpperCase() + k.slice(1)), v, t: nf(v, 2), hi: i === 0 })), 4)}</section>
+    <section class="card s5 form"><h2>${L("Cara membaca dua ukuran ini", "How to read the two measures")}</h2><p>${L("Angka pada gambar adalah nilai tengah pembacaan Wikipedia untuk halaman terpopuler tiap negara. Ini menunjukkan rasa ingin tahu sebelum pergi.", "The number under each picture is the median of each country's most read Wikipedia page for that type. It shows curiosity before a trip.")}</p><p>${L("Skor TripAdvisor menunjukkan kepuasan setelah datang. Nilai restoran yang rendah bukan berarti kuliner tidak menarik.", "The TripAdvisor score shows satisfaction after a visit. A low score for restaurants does not mean food is not a draw.")}</p><p class="note">${L("Data ulasan mencakup Asia Timur secara umum, bukan hanya ASEAN. Pengelompokan wisatawan juga dicoba, tetapi kelompoknya terlalu kabur untuk dipakai.", "The review data covers East Asia in general, not only ASEAN. Grouping travellers into types was tried too, but the groups were too blurred to use.")}</p><a class="btn" href="#match">${L("Cari negara sesuai minat", "Find a country by interest")}</a></section></div>`;
+  } },
+
+  match: { ic: "match", n: () => L("Cari negara", "Find a country"), html() {
+    const W = { budget: L("Biaya rendah", "Low cost"), visa: L("Visa mudah", "Easy visa"), interest: L("Cocok dengan minat", "Fits my interests"), distance: L("Jarak dekat", "Short distance") };
+    return head(L("Negara mana yang cocok untukmu?", "Which country suits you?"), L("Atur seberapa penting tiap hal. Urutan langsung berubah.", "Set how much each thing matters. The ranking updates as you go.")) + `<div class="grid">
+    <section class="card s5 form">${pick("pass", L("Paspor", "Passport"), passOpts(S.pass))}<div><span class="lab">${L("Minat (boleh lebih dari satu)", "Interests (choose any)")}</span><div class="seg">${Object.keys(THEMES).map((t) => chip("likes", t, theme(t), S.likes.includes(t), t)).join("")}</div></div>
+      ${Object.entries(W).map(([k, t]) => `<div><label for="w-${k}">${t}: <output id="o-${k}"></output></label><input type="range" id="w-${k}" data-w="${k}" min="0" max="5" value="${S.w[k]}"></div>`).join("")}</section>
+    <section class="card s7" id="out" aria-live="polite"></section></div>`;
+  }, after: matchOut },
+
+  method: { ic: "method", n: () => L("Metode", "Method"), html() {
+    const G = D.gravity, lo = -2, hi = 2.6, pos = (x) => ((x - lo) / (hi - lo)) * 100, sig = (a) => a[1] > 0 || a[2] < 0;
+    const ci = (t, a) => `<div class="b"><span>${t}<small>${sig(a) ? L("jelas berbeda dari nol", "clearly different from zero") : L("belum jelas berbeda dari nol", "not clearly different from zero")}</small></span><span class="ci" style="--z:${pos(0)}%"><i style="left:${pos(a[1])}%;width:${pos(a[2]) - pos(a[1])}%"></i><u style="left:${pos(a[0])}%"></u></span><span>${nf(a[0], 2)}<small>${nf(a[1], 2)} ${L("sampai", "to")} ${nf(a[2], 2)}</small></span></div>`;
+    const src = [
+      [L("Kunjungan per tahun dan negara asal", "Visits by year and origin"), "ASEANstats", "https://data.aseanstats.org/visitors", "2012\u20132025"],
+      [L("Asal pengunjung Thailand", "Thailand visitors by origin"), L("Kementerian Pariwisata dan Olahraga Thailand, lewat Thailand Stats", "Ministry of Tourism and Sports, via Thailand Stats"), "https://thailandstats.com/tourism/tourists-by-country", "2025"],
+      [L("Belanja wisatawan dan PDB", "Visitor spending and GDP"), "World Bank WDI", "https://data.worldbank.org/indicator/BX.GSR.TRVL.ZS", "2019, 2025"],
+      [L("PDB dan pekerjaan se-ASEAN", "ASEAN-wide GDP and jobs"), "ASEAN for Business Bulletin, 2026", "https://asean.org/wp-content/uploads/2026/03/ASEAN-for-Business-Bulletin-Second-Edition-2026.pdf", "2024"],
+      [L("Tingkat harga", "Price levels"), "World Bank ICP", "https://www.worldbank.org/en/programs/icp", "2021"],
+      [L("Tarif hotel dan makan", "Hotel and meal rates"), L("Departemen Luar Negeri AS, lewat allowancesapi.com", "US Department of State, via allowancesapi.com"), "https://allowancesapi.com", L("Des 2026", "Dec 2026")],
+      [L("Aturan visa", "Visa rules"), "passport-index-data", "https://github.com/imorte/passport-index-data", L("23 Des 2026", "23 Dec 2026")],
+      [L("Bandara", "Airports"), "OurAirports", "https://ourairports.com/data/", "2026"],
+      [L("Nilai pengulas", "Reviewer ratings"), "UCI Travel Reviews", "https://doi.org/10.24432/C56K6W", "2018"],
+      [L("Tempat yang dicari", "Looked-up places"), "Wikimedia Pageviews", "https://pageviews.wmcloud.org", L("Des 2025 \u2013 Nov 2026", "Dec 2025 \u2013 Nov 2026")]];
+    return head(L("Metode, sumber, dan batasan", "Method, sources and limits"), L("Semua angka bisa dihitung ulang dari file CSV di repositori.", "Every number can be recomputed from the CSV files in the repository.")) + `<div class="grid">
+    <section class="card"><h2>${L("Apa yang berkaitan dengan jumlah kunjungan", "What goes with the number of visits")}</h2><p>${L(`Model gravitasi (Poisson) pada ${G.n} pasang negara: ${G.origins} asal dan ${G.hosts} tujuan, tahun 2025. Ciri tetap tiap negara sudah diperhitungkan. Garis menunjukkan rentang kepercayaan 95%, garis tegak adalah nol.`, `Gravity model (Poisson) on ${G.n} country pairs: ${G.origins} origins and ${G.hosts} destinations, 2025. Fixed traits of each country are accounted for. Lines show the 95% confidence interval; the vertical line is zero.`)}</p><div class="bars gm">${ci(L("Bebas visa", "Visa free"), G.coef.free)}${ci(L("Jarak (log)", "Distance (log)"), G.coef.lkm)}${ci(L("Berbatasan darat", "Shared land border"), G.coef.border)}<h3>${L("Uji ulang bebas visa", "Re-tests of visa free")}</h3>${ci(L("Tanpa Malaysia", "Without Malaysia"), G.checks.noMalaysia)}${ci(L("Tanpa pasangan Kamboja dan Thailand", "Without the Cambodia and Thailand pair"), G.checks.noCambodiaThailand)}${ci(L("Hanya asal di luar ASEAN", "Only origins outside ASEAN"), G.checks.noAsean)}</div></section>
+    <section class="card"><h2>${L("Cara rekomendasi dihitung", "How the recommendation is calculated")}</h2><p style="max-width:80ch">${L("Tiap negara mendapat nilai 0 sampai 1 untuk biaya (tarif resmi termurah = 1), visa (bebas = 1, saat tiba = 0,7, online = 0,5, urus dulu = 0), minat (peringkat pembacaan Wikipedia pada jenis yang dipilih), dan jarak (terdekat = 1). Nilai akhir adalah rata-rata berbobot dari empat hal itu. Nilai visa adalah pilihan penyusun, bukan hasil pengukuran.", "Each country gets 0 to 1 for cost (lowest official rate = 1), visa (free = 1, on arrival = 0.7, online = 0.5, before travel = 0), interest (rank of Wikipedia views for the chosen types) and distance (nearest = 1). The final score is the weighted average. The visa values are a design choice, not a measurement.")}</p></section>
+    <section class="card s7"><h2 style="margin-bottom:10px">${L("Sumber data", "Data sources")}</h2><div class="scroll"><table style="min-width:520px"><thead><tr><th>${L("Data", "Data")}</th><th>${L("Sumber", "Source")}</th><th>${L("Periode", "Period")}</th></tr></thead><tbody>${src.map(([a, b, u, y]) => `<tr><td>${a}</td><td><a href="${u}">${b}</a></td><td>${y}</td></tr>`).join("")}</tbody></table></div></section>
+    <section class="card s5"><h2 style="margin-bottom:14px">${L("Batasan", "Limits")}</h2><ul class="list">${[
+      L("Pembacaan Wikipedia dan nilai TripAdvisor menggambarkan minat, bukan jumlah orang yang datang. Keduanya condong ke pembaca berbahasa Inggris.", "Wikipedia views and TripAdvisor ratings describe interest, not how many people came. Both lean towards English readers."),
+      L("Malaysia menghitung pengunjung harian, jadi jumlah kunjungannya lebih tinggi dan belanja per kunjungannya lebih rendah.", "Malaysia counts same-day visitors, so its visits are higher and its spending per visit is lower."),
+      L("Angka Brunei sebelum pandemi memakai cara hitung lain.", "Brunei's figures before the pandemic use a different way of counting."),
+      L("Belanja wisatawan 2025 belum ada untuk Vietnam dan Myanmar. Tingkat harga tidak ada untuk Myanmar dan Timor-Leste.", "2025 visitor spending is missing for Viet Nam and Myanmar. Price levels are missing for Myanmar and Timor-Leste."),
+      L("Pengunjung Vietnam per negara asal dihitung dari total ASEAN dikurangi sepuluh negara lain.", "Viet Nam's visitors by origin are the ASEAN total minus the other ten countries."),
+      L("Timor-Leste tidak ikut dalam model gravitasi karena datanya tidak wajar atau kosong.", "Timor-Leste is left out of the gravity model because its data is implausible or missing.")].map((x) => `<li>${x}</li>`).join("")}</ul></section>
+    <section class="card"><h2>${L("Kredit foto", "Photo credits")}</h2><p>${L("Semua foto dari Unsplash, bebas dipakai.", "All photos are from Unsplash, free to use.")}</p><ul class="cred">${Object.values(PHOTOS).map((p) => `<li><a href="https://unsplash.com/photos/${p.page}">${esc(p[lang])}</a>, ${esc(p.by)}</li>`).join("")}</ul></section></div>`;
+  } },
+};
+
+function line() {
+  const svg = $("#line"); if (!svg) return;
+  const all = D.countries[S.c].arrivals, from = all.findIndex((n) => n != null), v = all.slice(from), yrs = D.years.slice(from), W = svg.clientWidth, H = 260, l = 54, r = 16, t = 14, b = 30, mx = Math.max(...v) * 1.08;
+  const x = (i) => l + (i * (W - l - r)) / (v.length - 1), y = (n) => H - b - (n / mx) * (H - t - b), unit = mx > 2e6 ? [1e6, L("jt", "M")] : [1e3, L("rb", "K")];
+  const step = [1, 2, 5].flatMap((k) => [0, 1, 2, 3, 4, 5, 6, 7].map((e) => k * 10 ** e)).sort((a, b) => a - b).find((s) => mx / s <= 5), runs = [[]];
+  v.forEach((n, i) => (n == null ? runs.push([]) : runs.at(-1).push(i))); // a year without data breaks the line
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  let g = ""; for (let n = 0; n < mx; n += step) g += `<line class="gl" x1="${l}" x2="${W - r}" y1="${y(n)}" y2="${y(n)}"/><text x="${l - 8}" y="${y(n) + 4}" text-anchor="end">${nf(n / unit[0], n / unit[0] % 1 ? 1 : 0)}${n ? " " + unit[1] : ""}</text>`;
+  const every = W < 520 ? 3 : 1;
+  svg.innerHTML = g + yrs.map((yr, i) => (v.length - 1 - i) % every ? "" : `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${yr}</text>`).join("") + runs.map((u) => { const d = "M" + u.map((k) => `${x(k).toFixed(1)} ${y(v[k]).toFixed(1)}`).join("L"); return `<path class="ar" d="${d}L${x(u.at(-1))} ${y(0)}L${x(u[0])} ${y(0)}Z"/><path class="ln" d="${d}"/>`; }).join("") + `<line class="cur" y1="${t}" y2="${H - b}"/><circle class="dot" r="7"/>`;
+  let i = v.length - 1;
+  const show = (k) => { i = Math.max(0, Math.min(v.length - 1, k)); const c = $(".dot", svg), u = $(".cur", svg); c.setAttribute("cx", x(i)); c.setAttribute("cy", y(v[i] ?? 0)); u.setAttribute("x1", x(i)); u.setAttribute("x2", x(i)); $("#read").textContent = `${yrs[i]}: ${v[i] == null ? NODATA() : nf(v[i])}`; };
+  svg.onpointermove = svg.onpointerdown = (e) => show(Math.round(((e.clientX - svg.getBoundingClientRect().left - l) / (W - l - r)) * (v.length - 1)));
+  svg.onpointerleave = () => show(v.length - 1);
+  svg.onkeydown = (e) => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (k) { e.preventDefault(); show(i + k); } };
+  show(i);
+}
+
+function costOut() {
+  const p = D.countries[S.costc].posts[S.city], days = Math.min(60, Math.max(1, Math.round(+S.days) || 1)), nights = days - 1, f = S.level / 100, hotel = p[1] * nights * f, meals = p[2] * days * f, sum = hotel + meals, rate = +S.rate;
+  $("#lv").textContent = S.level + "%";
+  $("#out").innerHTML = `<p class="mute">${esc(p[0])}, ${days} ${L("hari", days > 1 ? "days" : "day")} ${nights} ${L("malam", nights === 1 ? "night" : "nights")}</p><p class="total">US$${nf(sum)}</p>${rate > 0 ? `<p style="font-size:20px;font-weight:700">${L("Rp", "")}${nf(sum * rate)}</p>` : ""}<div style="margin:24px 0">${bars([{ l: L("Hotel", "Hotel"), s: `US$${nf(p[1] * f)} ${L("per malam", "per night")}`, v: hotel, t: "US$" + nf(hotel) }, { l: L("Makan dan kebutuhan kecil", "Meals and small expenses"), s: `US$${nf(p[2] * f)} ${L("per hari", "per day")}`, v: meals, t: "US$" + nf(meals) }], Math.max(hotel, meals))}</div><p class="note">${L("Belum termasuk tiket pesawat, visa, tiket masuk, dan belanja. Tarif ini adalah batas atas, jadi biaya nyata bisa lebih rendah.", "Flights, visas, entrance fees and shopping are not included. These rates are an upper limit, so real costs can be lower.")}</p>`;
+}
+
+function rank() {
+  const H = D.hosts.filter((h) => h !== S.pass && h !== "MM"), mm = (f) => { const v = H.map(f), a = Math.min(...v), b = Math.max(...v); return (h) => (b - f(h)) / (b - a || 1); };
+  const bud = mm((h) => D.countries[h].median), dis = mm((h) => D.origins[S.pass].km[h]), likes = S.likes.length ? S.likes : Object.keys(THEMES);
+  const part = Object.fromEntries(H.map((h) => [h, [bud(h), [1, 0.7, 0.5, 0][visa(S.pass, h).k], likes.reduce((a, t) => a + D.countries[h].themeScore[t], 0) / likes.length, dis(h)]]));
+  const order = (w) => { const s = w.reduce((a, b) => a + b, 0) || 1; return H.map((h) => ({ h, s: part[h].reduce((a, x, i) => a + x * w[i], 0) / s })).sort((a, b) => b.s - a.s); };
+  const list = order([S.w.budget, S.w.visa, S.w.interest, S.w.distance]);
+  let seed = 7, win = 0; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 1000; i++) win += order([0, 0, 0, 0].map(() => -Math.log(rnd())))[0].h === list[0].h;
+  return { list, part, win };
+}
+
+function matchOut() {
+  const LV = [L("abaikan", "ignore"), L("sedikit", "a little"), L("agak", "somewhat"), L("penting", "important"), L("sangat penting", "very important"), L("paling penting", "most important")];
+  Object.keys(S.w).forEach((k) => ($(`#o-${k}`).textContent = LV[S.w[k]]));
+  if (!Object.values(S.w).some(Boolean)) { $("#out").innerHTML = `<p>${L("Semua bobot nol. Geser setidaknya satu untuk melihat urutan.", "All weights are zero. Move at least one to see a ranking.")}</p>`; return; }
+  const { list, win } = rank(), h = list[0].h, c = D.countries[h], v = visa(S.pass, h), likes = S.likes.length ? S.likes : Object.keys(THEMES), see = c.places.filter((p) => likes.includes(p[1])).slice(0, 3).map((p) => esc(p[0]));
+  $("#out").innerHTML = `<div class="win"><div class="poster"><img src="${poster(h)}" alt=""></div><div><p class="mute">${L("Pilihan pertama", "First choice")}</p><h2>${name(h)}</h2><dl class="facts">${[["Visa", v.t], [L("Tarif resmi per hari", "Official daily rate"), usd(c.median)], [L("Jarak", "Distance"), nf(D.origins[S.pass].km[h]) + " km"], [L("Bisa dilihat", "What to see"), see.join(", ") || NODATA()]].map(([k, x]) => `<div><dt>${k}</dt><dd>${x}</dd></div>`).join("")}</dl></div></div>
+  <p class="note" style="margin:18px 0">${L(`${name(h)} tetap nomor satu di ${nf(win)} dari 1.000 bobot acak. `, `${name(h)} stays first in ${nf(win)} of 1,000 random weightings. `)}${win >= 600 ? L("Pilihan ini cukup kuat.", "This choice is fairly solid.") : L("Hasilnya sangat bergantung pada bobotmu, jadi lihat juga pilihan kedua dan ketiga.", "The result depends heavily on your weights, so look at the second and third choices too.")}</p>
+  ${bars(list.map((r, i) => ({ l: name(r.h), v: r.s, t: nf(r.s * 100), hi: i === 0 })), 1)}<p class="small mute" style="margin-top:14px">${L("Nilai 0 sampai 100. Myanmar tidak disertakan karena konflik bersenjata; cek imbauan perjalanan pemerintahmu untuk negara mana pun.", "Score from 0 to 100. Myanmar is left out because of the armed conflict; check your government's travel advice for any country.")}</p>`;
+}
+
+function landing() {
+  $$("[data-en]").forEach((e) => { e.dataset.id ??= e.textContent; e.textContent = lang === "id" ? e.dataset.id : e.dataset.en; });
+  const C = D.countries, byG = sorted((h) => C[h].gdpShare)[0], byR = sorted((h) => C[h].receipts)[0], exp = sorted((h) => C[h].median)[0], top = D.hosts.flatMap((h) => C[h].places.map((p) => [...p, h])).sort((a, b) => b[2] - a[2])[0], days = D.hosts.filter((h) => h !== "ID").map((h) => +D.origins.ID.visa[h]);
+  const Q = [["benefits", byR, L("Apa untungnya bagi tiap negara?", "What does each country gain?"), L(`${name(byR)} menerima ${usd(C[byR].receipts)} dari wisatawan asing pada 2025. Bagi ${name(byG)}, uang itu setara ${nf(C[byG].gdpShare, 1)}% PDB, tertinggi di ASEAN.`, `${name(byR)} took in ${usd(C[byR].receipts)} from foreign visitors in 2025. For ${name(byG)} that money equals ${nf(C[byG].gdpShare, 1)}% of GDP, the highest in ASEAN.`), L("Lihat manfaat", "See the benefits")],
+    ["access", "VN", L("Seberapa mudah masuk?", "How easy is it to get in?"), L(`Paspor Indonesia bebas visa ke sepuluh negara ASEAN lainnya, selama ${Math.min(...days)} sampai ${Math.max(...days)} hari.`, `An Indonesian passport enters the other ten ASEAN countries visa free, for ${Math.min(...days)} to ${Math.max(...days)} days.`), L("Lihat akses", "See access")],
+    ["cost", exp, L("Berapa biayanya?", "What does it cost?"), L(`Tarif resmi hotel dan makan di ${name(exp)} US$${nf(C[exp].median)} per hari. Di Indonesia US$${nf(C.ID.median)}.`, `The official hotel and meal rate in ${name(exp)} is US$${nf(C[exp].median)} a day. In Indonesia it is US$${nf(C.ID.median)}.`), L("Hitung biaya", "Estimate a cost")],
+    ["places", "beach", L("Tempat mana yang paling dicari?", "Which places do people look up?"), L(`${top[0]} memimpin dengan ${big(top[2])} pembacaan Wikipedia dalam setahun.`, `${top[0]} leads with ${big(top[2])} Wikipedia page views in a year.`), L("Lihat tempat", "See the places")],
+    ["interest", "food", L("Kuliner, sejarah, atau alam?", "Food, history or nature?"), L("Kota paling banyak dicari, lalu pantai dan kuliner. Pengulas memberi nilai tertinggi untuk taman.", "Cities are looked up most, then beaches and food. Reviewers give parks the highest scores."), L("Lihat minat", "See the interests")]];
+  $("#stage").innerHTML = Q.map(([, im]) => `<img class="photo" src="${wide(im)}" alt="" loading="lazy">`).join("") + "<figcaption></figcaption>";
+  $("#qs").innerHTML = Q.map(([k, , h, p, b], i) => `<li><button id="q-${i}" data-q="${i}" aria-expanded="false" aria-controls="a-${i}">${h}</button><div class="more" id="a-${i}"><div><p>${p}</p><a href="#${k}">${b}${icon("arrow")}</a></div></div></li>`).join("");
+  ask = (i) => { $$("#qs li").forEach((e, j) => { e.classList.toggle("open", i === j); $("button", e).setAttribute("aria-expanded", i === j); }); $$("#stage img").forEach((e, j) => e.classList.toggle("on", i === j)); $("#stage figcaption").textContent = PHOTOS[Q[i][1]][lang]; asked = i; };
+  ask(asked); deck();
+  $("#lp").innerHTML = passOpts(S.pass); stamps();
+}
+function stamps() {
+  const list = D.hosts.filter((h) => h !== S.pass).map((h) => [h, visa(S.pass, h)]).sort((a, b) => a[1].k - b[1].k), n = list.filter((x) => x[1].k === 0).length;
+  $("#lsum").textContent = L(`Bebas visa ke ${n} dari ${list.length} negara`, `Visa free to ${n} of ${list.length} countries`);
+  $("#stamps").innerHTML = list.map(([h, v]) => `<div class="stamp"><img src="${poster(h)}" alt=""><div><b>${name(h)}</b><small>${v.t}</small></div></div>`).join("");
+}
+
+// Hero: a looping row of country cards. The card in the middle sets the background photo.
+const ORDER = ["ID", "TH", "VN", "SG", "KH", "PH", "MY", "LA", "MM", "BN", "TL"], N = ORDER.length;
+let pos = 0, layer = 0, scene = null, asked = 0, ask;
+const mod = (n) => ((n % N) + N) % N, away = (i) => { const d = mod(i - pos); return d > N / 2 ? d - N : d; };
+function deck() {
+  $("#deck").setAttribute("aria-label", L("Pilih negara", "Choose a country"));
+  $("#deck").innerHTML = ORDER.map((h, i) => `<button class="k" id="k-${h}" data-k="${i}"><img src="${poster(h)}" alt="" draggable="false"><span>${name(h)}</span></button>`).join("") + `<button class="arrow prev" id="prev" data-step="-1" aria-label="${L("Negara sebelumnya", "Previous country")}">${icon("arrow")}</button><button class="arrow next" id="next" data-step="1" aria-label="${L("Negara berikutnya", "Next country")}">${icon("arrow")}</button><p class="cap" aria-live="polite"></p>`;
+  place(); settle();
+}
+function place() {
+  $$(".k").forEach((e, i) => {
+    const d = away(i), a = Math.abs(d);
+    e.style.transform = `translate(${d * 106}%, ${d * d * 1.5}%) rotate(${d * 1.7}deg) scale(${1.02 - a * 0.035})`;
+    e.style.opacity = a > 4.6 ? 0 : 1; e.style.zIndex = 20 - Math.round(a); e.tabIndex = a < 0.5 ? 0 : -1;
+    a < 0.5 ? e.setAttribute("aria-current", "true") : e.removeAttribute("aria-current");
+  });
+}
+function settle() {
+  pos = mod(Math.round(pos)); place();
+  const h = ORDER[pos], c = D.countries[h], p = PHOTOS[h];
+  $(".cap").innerHTML = `<b>${esc(p[lang])}, ${name(h)}.</b> ${big(c.arrivals.at(-1))} ${L("kunjungan pada 2025", "visits in 2025")}`;
+  if (scene === h) return;
+  scene = h;
+  const im = $$("#bg img")[(layer ^= 1)], old = $$("#bg img")[layer ^ 1];
+  im.onload = () => { if (scene === h) { im.classList.add("on"); old.classList.remove("on"); } };
+  im.classList.remove("on"); im.src = wide(h);
+}
+const step = (n) => { pos += n; settle(); };
+{
+  const el = $("#deck"); let from = null, start = 0, moved = false;
+  el.addEventListener("pointerdown", (e) => { if (e.button) return; from = e.clientX; start = pos; moved = false; });
+  addEventListener("pointermove", (e) => {
+    if (from == null) return;
+    const dx = e.clientX - from; if (!moved && Math.abs(dx) < 6) return;
+    moved = true; el.classList.add("drag"); pos = start - dx / ($(".k").offsetWidth * 1.06); place();
+  });
+  const end = () => { if (from == null) return; from = null; el.classList.remove("drag"); if (moved) settle(); };
+  addEventListener("pointerup", end); addEventListener("pointercancel", end);
+  el.addEventListener("click", (e) => {
+    if (moved) { moved = false; return; }
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.step) return step(+b.dataset.step);
+    const d = away(+b.dataset.k); if (d) return step(d);
+    S.c = ORDER[pos]; save(); location.hash = "overview";
+  });
+  el.addEventListener("keydown", (e) => { const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (n) { e.preventDefault(); step(n); if (e.target.matches(".k")) $("#k-" + ORDER[pos]).focus(); } });
+  if (matchMedia("(hover:hover) and (prefers-reduced-motion:no-preference)").matches)
+    $("#hero").addEventListener("pointermove", (e) => { $("#bg").style.transform = `translate(${(0.5 - e.clientX / innerWidth) * 28}px, ${(0.5 - e.clientY / innerHeight) * 18}px)`; });
+  $("#qs").addEventListener("click", (e) => { const b = e.target.closest("[data-q]"); if (b) ask(+b.dataset.q); });
+  $("#qs").addEventListener("pointerover", (e) => { const b = e.target.closest("[data-q]"); if (b && e.pointerType === "mouse") ask(+b.dataset.q); });
+}
+
+let shown = null;
+function render() {
+  const tab = location.hash.slice(1), v = Object.hasOwn(VIEW, tab) ? VIEW[tab] : null, dark = document.documentElement.dataset.theme === "dark", keep = document.activeElement?.id, strip = $(".strip")?.scrollLeft;
+  document.documentElement.lang = lang;
+  $("#land").hidden = !!v; $("#app").hidden = !v;
+  $$("[data-tools]").forEach((e, i) => (e.innerHTML = `<button class="tool" id="lang${i}" data-lang aria-label="${L("Switch to English", "Ganti ke bahasa Indonesia")}">${L("EN", "ID")}</button><button class="tool" id="dark${i}" data-dark aria-label="${dark ? L("Mode terang", "Light mode") : L("Mode gelap", "Dark mode")}">${icon(dark ? "sun" : "moon")}</button>`));
+  if (v) {
+    $("#nav").setAttribute("aria-label", L("Bagian dashboard", "Dashboard sections"));
+    $("#nav").innerHTML = Object.entries(VIEW).map(([k, x]) => `<a id="n-${k}" href="#${k}"${k === tab ? ' aria-current="page"' : ""}>${icon(x.ic)}${x.n()}</a>`).join("");
+    $("#view").innerHTML = v.html(); v.after?.();
+    if (strip != null && $(".strip")) $(".strip").scrollLeft = strip;
+    document.title = `${v.n()} | Arrivals`;
+    if (shown !== tab) { scrollTo(0, 0); const n = $("#nav [aria-current]"); n.parentNode.scrollLeft = n.offsetLeft - 60; }
+  } else {
+    landing(); document.title = L("Arrivals: pariwisata ASEAN", "Arrivals: ASEAN tourism");
+    if (shown && Object.hasOwn(VIEW, shown)) { const t = tab && document.getElementById(tab); t ? t.scrollIntoView() : scrollTo(0, 0); }
+  }
+  shown = tab || "top";
+  if (keep) document.getElementById(keep)?.focus({ preventScroll: true });
+}
+const save = () => store.set("arrivals", JSON.stringify(S));
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-set],[data-lang],[data-dark],[data-toggle]"); if (!b) return;
+  const d = b.dataset;
+  if ("lang" in d) store.set("lang", (lang = L("en", "id")));
+  else if ("dark" in d) { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; store.set("theme", t); }
+  else if (d.toggle) S[d.toggle] = !S[d.toggle];
+  else if (d.set === "likes") S.likes = S.likes.includes(d.val) ? S.likes.filter((x) => x !== d.val) : [...S.likes, d.val];
+  else S[d.set] = d.val;
+  if (d.go === "places") S[d.set === "pc" ? "theme" : "pc"] = "all"; // start from one filter, not two
+  save();
+  if (d.go) location.hash = d.go; else render();
+});
+document.addEventListener("change", (e) => {
+  const k = e.target.dataset.key;
+  if (k) { S[k] = e.target.value; if (k === "costc") S.city = 0; save(); render(); }
+  if (e.target.id === "lp") { S.pass = e.target.value; save(); stamps(); }
+});
+document.addEventListener("input", (e) => {
+  const t = e.target, k = { "n-days": "days", "n-level": "level", "n-rate": "rate" }[t.id];
+  if (k) { S[k] = t.value; save(); costOut(); }
+  if (t.dataset.w) { S.w[t.dataset.w] = +t.value; save(); matchOut(); }
+});
+addEventListener("hashchange", render);
+addEventListener("resize", line);
+const root = document.documentElement;
+root.dataset.theme = store.get("theme") || root.dataset.theme || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light");
+render();

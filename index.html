@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arrivals: pariwisata ASEAN</title>
+<meta name="description" content="Dashboard pariwisata 11 negara ASEAN: manfaat ekonomi, visa, biaya, tempat yang paling dicari, dan minat wisatawan.">
+<meta name="claude:search" content="A landing page and dashboard that compare tourism in the 11 ASEAN countries: economic benefit, visa access, daily cost, most looked-up places and visitor interests. Visitors pick a passport, estimate a trip cost and get a ranked list of countries. A cinematic photo hero with a draggable card carousel; Indonesian and English, light and dark.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='14' fill='%2310161D'/%3E%3Cpath d='M6 15.2 22 7l-3.6 14-4.6-4.2-2.6 2.9-.4-4.2z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="land">
+<header class="hero" id="hero">
+  <div class="bg" id="bg" aria-hidden="true"><img class="photo" alt=""><img class="photo" alt=""></div>
+  <div class="top"><a class="brand" href="#top"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#fff"/><path d="M6 15.2 22 7l-3.6 14-4.6-4.2-2.6 2.9-.4-4.2z" fill="#10161D"/></svg>Arrivals</a><nav aria-label="Menu"><a href="#questions" data-en="Questions">Pertanyaan</a><a href="#passport" data-en="Passport">Paspor</a><a href="#faq" data-en="Limits">Batasan</a></nav><div class="tools" data-tools></div></div>
+  <div class="copy">
+    <h1 data-en="Where in ASEAN should you go?">Liburan ke mana di ASEAN?</h1>
+    <p data-en="Eleven countries compared by what tourism brings them, visas, daily cost and the places people look up.">Sebelas negara dibandingkan dari manfaat pariwisata, visa, biaya per hari, dan tempat yang dicari orang.</p>
+    <div class="cta"><a class="btn white" href="#overview"><span data-en="Open the dashboard">Buka dashboard</span><svg class="ic" viewBox="0 0 256 256" aria-hidden="true"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></svg></a><a class="btn ghost" href="#passport" data-en="Check my passport">Cek paspor saya</a></div>
+  </div>
+  <div class="deck" id="deck" role="group"></div>
+</header>
+<section class="sec" id="questions"><div class="wrap">
+  <h2 data-en="Five questions before you pick a country">Lima pertanyaan sebelum memilih negara</h2>
+  <div class="ask"><figure class="stage" id="stage"></figure><ul id="qs"></ul></div>
+</div></section>
+<section class="sec pass" id="passport"><img class="photo" src="assets/photos/heritage.jpg" alt="" loading="lazy"><div class="wrap">
+  <h2 data-en="Where can your passport take you?">Paspormu bisa masuk ke mana?</h2>
+  <p class="lead" data-en="Rules as listed on 23 December 2026. Check the embassy before you book.">Aturan per 23 Desember 2026. Cek ke kedutaan sebelum memesan tiket.</p>
+  <div class="row"><div><label for="lp" data-en="Your passport">Paspor kamu</label><select id="lp"></select><p class="sum" id="lsum" aria-live="polite"></p></div><div class="stamps" id="stamps"></div></div>
+</div></section>
+<section class="sec" id="how"><div class="wrap">
+  <h2 data-en="How the numbers are made">Dari mana angkanya</h2>
+  <div class="steps">
+    <div><p class="n">11</p><h3 data-en="Collect public data">Kumpulkan data publik</h3><p data-en="Arrivals from ASEANstats, receipts from the World Bank, visa rules, official travel allowances, airports, reviews and Wikipedia page views. Each has its source listed.">Kunjungan dari ASEANstats, penerimaan dari Bank Dunia, aturan visa, tarif perjalanan dinas resmi, bandara, ulasan, dan jumlah pembacaan halaman Wikipedia. Semua sumber dicantumkan.</p></div>
+    <div><p class="n">375</p><h3 data-en="Test what goes with visits">Uji apa yang berkaitan dengan kunjungan</h3><p data-en="A gravity model on 375 pairs of origin and destination separates the link with visa rules from distance and shared borders.">Model gravitasi pada 375 pasang negara asal dan tujuan memisahkan kaitan aturan visa dari jarak dan perbatasan darat.</p></div>
+    <div><p class="n">1.000</p><h3 data-en="Rank, then shake the ranking">Urutkan, lalu goyang urutannya</h3><p data-en="You set the weights. The page then tries 1,000 random weightings and tells you how often your first choice still wins.">Kamu yang mengatur bobotnya. Halaman ini lalu mencoba 1.000 bobot acak dan memberi tahu seberapa sering pilihan pertamamu tetap menang.</p></div>
+  </div>
+</div></section>
+<section class="sec" id="faq" style="padding-top:0"><div class="wrap faq">
+  <h2 data-en="What to know before you trust it">Yang perlu diketahui sebelum percaya</h2>
+  <div>
+    <details open><summary data-en="Are the popular places ranked by visitor numbers?">Apakah tempat populer diurutkan dari jumlah pengunjung?</summary><p data-en="No. Countries do not publish comparable visitor counts per place. The ranking uses English Wikipedia page views from December 2025 to November 2026, so it shows what people look up.">Tidak. Jumlah pengunjung per tempat tidak tersedia dalam ukuran yang sama di semua negara. Urutannya memakai pembacaan halaman Wikipedia bahasa Inggris dari Desember 2025 sampai November 2026, jadi yang terlihat adalah tempat yang dicari orang.</p></details>
+    <details><summary data-en="Are the daily costs what a backpacker pays?">Apakah biaya harian ini biaya backpacker?</summary><p data-en="No. They are the maximum rates the US government pays its staff for hotels and meals in December 2026. Use the spending slider in the dashboard to bring them down.">Bukan. Ini tarif tertinggi yang dibayar pemerintah AS untuk hotel dan makan stafnya pada Desember 2026. Pakai penggeser tingkat belanja di dashboard untuk menurunkannya.</p></details>
+    <details><summary data-en="Are flight prices included?">Apakah harga tiket pesawat sudah termasuk?</summary><p data-en="No. Fares change by the hour and no open source covers all eleven countries. The dashboard shows distance and the number of airports with scheduled flights.">Belum. Harga tiket berubah setiap saat dan tidak ada sumber terbuka yang mencakup sebelas negara. Dashboard menampilkan jarak dan jumlah bandara dengan penerbangan terjadwal.</p></details>
+    <details><summary data-en="Does visa-free entry bring more visitors?">Apakah bebas visa mendatangkan lebih banyak pengunjung?</summary><p data-en="Visa-free pairs have more visits after distance and borders are taken into account, but this is an association. When only travellers from outside ASEAN are counted, the result is no longer statistically clear.">Pasangan negara yang bebas visa punya kunjungan lebih banyak setelah jarak dan perbatasan diperhitungkan, tetapi ini hanya keterkaitan. Saat hanya wisatawan dari luar ASEAN yang dihitung, hasilnya tidak lagi jelas secara statistik.</p></details>
+    <details><summary data-en="Why do some countries have no receipts?">Mengapa penerimaan beberapa negara kosong?</summary><p data-en="The World Bank has no 2025 figure for Viet Nam and Myanmar, so the space stays empty.">Bank Dunia belum punya angka 2025 untuk Vietnam dan Myanmar, jadi bagian itu dibiarkan kosong.</p></details>
+    <details><summary data-en="Why is Myanmar not recommended?">Mengapa Myanmar tidak direkomendasikan?</summary><p data-en="Its data is shown everywhere, but it is left out of the recommendation because of the armed conflict. Check your government's travel advice first.">Datanya tetap ditampilkan, tetapi Myanmar tidak ikut dalam rekomendasi karena konflik bersenjata. Cek dulu imbauan perjalanan dari pemerintahmu.</p></details>
+  </div>
+</div></section>
+<section class="end"><img class="photo" src="assets/photos/KH.jpg" alt="" loading="lazy"><div><h2 data-en="Find your country">Temukan negaramu</h2><p data-en="Choose your passport and interests, set what matters most, and see the ranking.">Pilih paspor dan minat, atur mana yang paling penting, lalu lihat urutannya.</p><a class="btn white" href="#match" data-en="Find a country">Cari negara</a></div></section>
+<footer class="foot"><div class="wrap"><span data-en="147.0 million visits to ASEAN in 2025. Data read on 1 January 2027. Photos from Unsplash.">147,0 juta kunjungan ke ASEAN pada 2025. Data dibaca 1 Januari 2027. Foto dari Unsplash.</span><a href="#method" data-en="Sources, limits and photo credits">Sumber, batasan, dan kredit foto</a></div></footer>
+</div>
+<div id="app" hidden>
+  <aside class="side"><a class="brand" href="#top"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#fff"/><path d="M6 15.2 22 7l-3.6 14-4.6-4.2-2.6 2.9-.4-4.2z" fill="#10161D"/></svg>Arrivals</a><nav id="nav"></nav><div class="tools" data-tools></div></aside>
+  <main id="view"></main>
+</div>
+<noscript><p style="padding:24px">Halaman ini perlu JavaScript. This page needs JavaScript.</p></noscript>
+<script src="assets/data.js"></script><script src="assets/map.js"></script><script src="assets/photos.js"></script><script src="assets/icons.js"></script><script src="assets/app.js"></script>
+</body>
+</html>

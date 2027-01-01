@@ -1,0 +1,51 @@
+"""Checks the raw files, the built data and the fixed numbers in the page text. Run: python tests/check_data.py"""
+import csv, json, os, re
+
+rows = lambda f: list(csv.DictReader(open("data/raw/" + f, encoding="utf-8")))
+D = json.loads(open("assets/data.js", encoding="utf-8").read()[len("window.DATA="):].rstrip(";\n"))
+C, H = D["countries"], D["hosts"]
+assert len(H) == 11
+
+# the eleven countries add up to the ASEAN total in every year
+for i, y in enumerate(D["years"]):
+    assert sum(C[h]["arrivals"][i] or 0 for h in H) == D["asean"][i], y
+
+# origins with every country known add up to the ASEAN column
+n = 0
+for r in rows("arrivals_origin_2025.csv"):
+    if all(r[h] for h in H):
+        n += 1
+        assert sum(int(r[h]) for h in H) == int(r["ASEAN"]), r
+assert n, "no complete origin rows"
+
+# receipts, GDP share and spending per visit follow from the World Bank file
+for r in rows("worldbank_2025.csv"):
+    c = C[r["iso2"]]
+    if not r["travel_pct_service_exports"]:
+        assert c["receipts"] is None and c["gdpShare"] is None
+        continue
+    v = float(r["service_exports_usd"]) * float(r["travel_pct_service_exports"]) / 100
+    assert abs(c["receipts"] - v) < 1 and abs(c["gdpShare"] - v / float(r["gdp_usd"]) * 100) < .01
+    assert abs(c["perVisitor"] - v / c["arrivals"][-1]) < 1
+
+# each country sorts the other 198 passports into four groups
+for h in H:
+    c = C[h]
+    assert c["visaFree"] + c["visaArrival"] + c["visaOnline"] + c["visaBefore"] == D["passports"] - 1, h
+    assert all(x[2] > 0 for x in c["places"]) and c["posts"]
+
+# numbers typed into the page text
+page = open("index.html", encoding="utf-8").read()
+assert f'{D["asean"][-1] / 1e6:.1f} million' in page and str(D["gravity"]["n"]) in page
+assert all(D["origins"]["ID"]["visa"][h].isdigit() for h in H if h != "ID")
+free = D["gravity"]["coef"]["free"]
+assert free[1] > 0 > D["gravity"]["checks"]["noAsean"][1], "the page says the visa result fades outside ASEAN"
+assert sorted(D["interest"], key=D["interest"].get, reverse=True)[:3] == ["city", "beach", "food"]
+assert D["ratings"][0][0].startswith("parks") and D["ratings"][-1][0] == "restaurants"
+assert sorted((h for h in H if C[h]["gdpShare"]), key=lambda h: -C[h]["gdpShare"])[:3] == ["LA", "TH", "KH"]
+assert len(re.findall("data-en=", page)) == len(re.findall(r'data-en="[^"]+"', page))
+photos = json.loads(open("assets/photos.js", encoding="utf-8").read()[len("window.PHOTOS="):].rstrip(";\n"))
+assert set(photos) == set(H) | set(D["interest"])
+missing = [k + s for k in photos for s in ("", "-s") if not os.path.exists(f"assets/photos/{k}{s}.jpg")]
+assert not missing, f"run python analysis/photos.py first, missing: {missing}"
+print("OK: 11 countries, 14 years,", n, "complete origins, page text matches the data")

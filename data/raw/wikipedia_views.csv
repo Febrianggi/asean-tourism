@@ -1,0 +1,100 @@
+iso2,theme,name,article,views
+BN,heritage,Istana Nurul Iman,Istana_Nurul_Iman,97751
+BN,heritage,Omar Ali Saifuddien Mosque,Omar_Ali_Saifuddien_Mosque,17811
+BN,heritage,Kampong Ayer,Kampong_Ayer,14500
+BN,nature,Ulu Temburong National Park,Ulu_Temburong_National_Park,4831
+BN,city,Bandar Seri Begawan,Bandar_Seri_Begawan,150908
+BN,food,Ambuyat,Ambuyat,18127
+KH,heritage,Angkor Wat,Angkor_Wat,837477
+KH,heritage,Bayon,Bayon,44761
+KH,heritage,Ta Prohm,Ta_Prohm,38285
+KH,nature,Tonle Sap,Tonle_Sap,52489
+KH,nature,Cardamom Mountains,Cardamom_Mountains,15892
+KH,beach,Koh Rong,Koh_Rong,24404
+KH,city,Phnom Penh,Phnom_Penh,361897
+KH,city,Siem Reap,Siem_Reap,133168
+KH,food,Fish amok,Fish_amok,24563
+ID,heritage,Borobudur,Borobudur,230326
+ID,heritage,Prambanan,Prambanan,109681
+ID,nature,Mount Bromo,Mount_Bromo,67241
+ID,nature,Komodo National Park,Komodo_National_Park,51045
+ID,beach,Bali,Bali,1170115
+ID,beach,Raja Ampat Islands,Raja_Ampat_Islands,95127
+ID,city,Jakarta,Jakarta,1121014
+ID,city,Yogyakarta,Yogyakarta,140317
+ID,food,Nasi goreng,Nasi_goreng,217703
+ID,food,Rendang,Rendang,82403
+LA,heritage,Plain of Jars,Plain_of_Jars,88974
+LA,heritage,Vat Phou,Vat_Phou,41664
+LA,heritage,Pha That Luang,Pha_That_Luang,23398
+LA,nature,Vang Vieng,Vang_Vieng,24214
+LA,nature,Kuang Si Falls,Kuang_Si_Falls,14919
+LA,nature,Si Phan Don,Si_Phan_Don,8184
+LA,city,Vientiane,Vientiane,221333
+LA,city,Luang Prabang,Luang_Prabang,112643
+LA,food,Larb,Larb,64228
+LA,food,Khao poon,Khao_poon,8153
+MY,heritage,Batu Caves,Batu_Caves,169748
+MY,heritage,A Famosa,A_Famosa,25923
+MY,nature,Mount Kinabalu,Mount_Kinabalu,108587
+MY,nature,Gunung Mulu National Park,Gunung_Mulu_National_Park,14316
+MY,beach,Langkawi,Langkawi,173703
+MY,beach,Perhentian Islands,Perhentian_Islands,28800
+MY,city,Kuala Lumpur,Kuala_Lumpur,801206
+MY,city,George Town,"George_Town,_Penang",148198
+MY,food,Laksa,Laksa,129768
+MY,food,Nasi lemak,Nasi_lemak,128524
+MM,heritage,Shwedagon Pagoda,Shwedagon_Pagoda,83385
+MM,heritage,Bagan,Bagan,81451
+MM,nature,Inle Lake,Inle_Lake,16593
+MM,nature,Mount Popa,Mount_Popa,9967
+MM,beach,Mergui Archipelago,Mergui_Archipelago,13627
+MM,beach,Ngapali Beach,Ngapali_Beach,6025
+MM,city,Yangon,Yangon,337848
+MM,city,Mandalay,Mandalay,97105
+MM,food,Mohinga,Mohinga,31045
+MM,food,Lahpet,Lahpet,22560
+PH,heritage,Intramuros,Intramuros,99059
+PH,heritage,Vigan,Vigan,55731
+PH,heritage,Banaue Rice Terraces,Banaue_Rice_Terraces,49976
+PH,nature,Chocolate Hills,Chocolate_Hills,77572
+PH,beach,Palawan,Palawan,192281
+PH,beach,Boracay,Boracay,148666
+PH,city,Manila,Manila,681696
+PH,city,Cebu City,Cebu_City,179907
+PH,food,Halo-halo,Halo-halo,113804
+PH,food,Sinigang,Sinigang,51787
+SG,heritage,Buddha Tooth Relic Temple,Buddha_Tooth_Relic_Temple_and_Museum,25928
+SG,heritage,National Museum of Singapore,National_Museum_of_Singapore,12425
+SG,nature,Gardens by the Bay,Gardens_by_the_Bay,109307
+SG,nature,Singapore Botanic Gardens,Singapore_Botanic_Gardens,46209
+SG,beach,Sentosa,Sentosa,54158
+SG,beach,Pulau Ubin,Pulau_Ubin,22498
+SG,city,Marina Bay Sands,Marina_Bay_Sands,265334
+SG,city,Orchard Road,Orchard_Road,30156
+SG,food,Hainanese chicken rice,Hainanese_chicken_rice,147427
+SG,food,Chilli crab,Chilli_crab,19891
+TH,heritage,Grand Palace,Grand_Palace,111091
+TH,heritage,Ayutthaya Historical Park,Ayutthaya_Historical_Park,37219
+TH,nature,Doi Inthanon,Doi_Inthanon,29816
+TH,nature,Khao Yai National Park,Khao_Yai_National_Park,18926
+TH,beach,Phuket,Phuket_province,174719
+TH,beach,Phi Phi Islands,Phi_Phi_Islands,97677
+TH,city,Bangkok,Bangkok,949861
+TH,city,Chiang Mai,Chiang_Mai,306490
+TH,city,Pattaya,Pattaya,225569
+TH,food,Pad thai,Pad_thai,320583
+TH,food,Tom yum,Tom_yum,191781
+TL,heritage,Cristo Rei of Dili,Cristo_Rei_of_Dili,10945
+TL,nature,Tatamailau,Tatamailau,7941
+TL,beach,Jaco Island,Jaco_Island,6756
+TL,city,Dili,Dili,130640
+VN,heritage,Imperial City of Huế,Imperial_City_of_Huế,85554
+VN,nature,Hạ Long Bay,Hạ_Long_Bay,149831
+VN,nature,Sa Pa,Sa_Pa,70753
+VN,beach,Phú Quốc,Phú_Quốc,164247
+VN,beach,Nha Trang,Nha_Trang,91179
+VN,city,Ho Chi Minh City,Ho_Chi_Minh_City,984490
+VN,city,Hanoi,Hanoi,551933
+VN,food,Bánh mì,Bánh_mì,460163
+VN,food,Pho,Pho,373678
