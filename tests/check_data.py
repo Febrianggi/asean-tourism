@@ -70,6 +70,9 @@ if any("file" in p for p in pics.values()) and not credits:
     missing.append("credits.js")
 hub = {k: v[0] for k, v in G["hubs"].items()}
 assert all("c" not in g or hub[g["c"]] == g["h"] for g in G["items"]) and set(hub) == {g["c"] for g in G["items"] if "c" in g}
+local = [g for g in G["items"] if "l" in g]
+assert all(g["l"][5] in G["sources"] and g["l"][2] == g["p"][2] and g["l"][1] <= g["p"][0] for g in local), "a resident ticket costs more than a foreign one"
+assert len(local) == sum(1 for _ in open("data/raw/local_prices.csv", encoding="utf-8")) - 1
 lost = [n for n in names if n not in pics or ("file" in pics[n] and pics[n]["p"] not in credits)]
 if lost:
     print("no photo yet:", ", ".join(lost))

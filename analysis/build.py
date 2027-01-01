@@ -122,11 +122,16 @@ open("assets/data.js", "w", encoding="utf-8").write("window.DATA=" + json.dumps(
 # travel guide: our own text, with a price only where a source gives one
 guide, sources, rates = (pd.read_csv(f"data/raw/{f}.csv", keep_default_na=False) for f in ("guide", "guide_sources", "guide_rates"))
 hubs = pd.read_csv("data/raw/hubs.csv", keep_default_na=False)
+local, trips, top = (pd.read_csv(f"data/raw/{f}.csv", keep_default_na=False) for f in ("local_prices", "domestic_trips", "domestic_top"))
+LOCAL = {n: [float(lo), float(hi), *rest] for n, lo, hi, *rest in local.itertuples(index=False)}
+home = {h: dict(trips=next(([r.year, r.trips, [r.unit_id, r.unit_en], r.src] for r in trips.itertuples() if r.iso2 == h), None),
+                top=[[[r.area_id, r.area_en], r.millions] for r in top.itertuples() if r.iso2 == h],
+                period=next(([[r.period_id, r.period_en], r.src] for r in top.itertuples() if r.iso2 == h), None)) for h in sorted({*trips.iso2, *top.iso2})}
 items = [dict(n=g["name"], h=g["iso2"], t=g["theme"], a=[g["area_id"], g["area_en"]], s=[g["id"], g["en"]],
               **(dict(p=[float(g["low"]), float(g["high"]), g["cur"], g["for_id"], g["for_en"], g["src"]]) if g["low"] != "" else {}),
-              **({"c": g["hub"]} if g["hub"] else {}), **({"d": 1} if g["day"] else {})) for g in guide.to_dict("records")]
+              **({"c": g["hub"]} if g["hub"] else {}), **({"d": 1} if g["day"] else {}), **({"l": LOCAL[g["name"]]} if g["name"] in LOCAL else {})) for g in guide.to_dict("records")]
 with open("assets/guide.js", "w", encoding="utf-8", newline="\n") as f:
-    f.write("window.GUIDE=" + json.dumps(dict(items=items, hubs={x[0]: [x[1], [x[2], x[3]], x[4], x[5], x[6], x[7]] for x in hubs.itertuples(index=False)}, rates=dict(zip(rates.cur, map(float, rates.per_usd))), sources={k: [n, u] for k, n, u in sources.itertuples(index=False)}), ensure_ascii=False, separators=(",", ":")).replace("},{", "},\n{") + ";\n")
+    f.write("window.GUIDE=" + json.dumps(dict(items=items, home=home, hubs={x[0]: [x[1], [x[2], x[3]], x[4], x[5], x[6], x[7]] for x in hubs.itertuples(index=False)}, rates=dict(zip(rates.cur, map(float, rates.per_usd))), sources={k: [n, u] for k, n, u in sources.itertuples(index=False)}), ensure_ascii=False, separators=(",", ":")).replace("},{", "},\n{") + ";\n")
 
 if __name__ == "__main__":
     for h in H:

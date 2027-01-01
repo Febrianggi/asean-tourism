@@ -1,0 +1,10 @@
+name,low,high,cur,for_id,for_en,src
+Borobudur,120000,120000,IDR,"naik ke candi, WNI","temple climb, Indonesian",injbor
+Prambanan,50000,50000,IDR,WNI,Indonesian,metropram
+Mount Bromo,54000,79000,IDR,"WNI, hari kerja dan hari libur","Indonesian, weekday and holiday",metrobromo
+Komodo National Park,50000,75000,IDR,"WNI, hari kerja dan hari libur","Indonesian, weekday and holiday",antarakomodo
+Khao Yai National Park,40,40,THB,warga Thailand,Thai citizen,khaoyai
+Doi Inthanon,60,60,THB,warga Thailand,Thai citizen,nationpark
+Wat Pho,0,0,THB,warga Thailand,Thai citizen,betterpho
+Mount Kinabalu,10,10,MYR,"masuk taman, warga Malaysia","park entry, Malaysian",sabahparks
+Boracay,150,150,PHP,"biaya lingkungan, warga Filipina","environmental fee, Filipino",mbboracay

@@ -21,6 +21,7 @@ Landing page dan dashboard yang membandingkan manfaat pariwisata bagi tiap negar
 | Ringkasan | Peta menurut lima ukuran, rincian negara, kunjungan per tahun |
 | Jelajah | 330 tempat, makanan, hiburan, taman bermain, dan spot foto dengan cerita singkat, perkiraan biaya kalau ada sumbernya, filter, tombol acak yang mendahulukan pilihan yang belum dilihat, dan daftar rencana dengan totalnya |
 | Saran kota | Untuk 81 kota dan daerah: kuliner, destinasi, hiburan, taman bermain, spot foto, dan contoh satu hari dengan biayanya. Kelompok yang kosong menunjukkan pilihan terdekat |
+| Dalam negeri | Untuk jalan-jalan di negeri sendiri: tujuan menurut jarak dari kota asal, lewat darat atau menyeberang laut, tiket warga di samping tiket turis asing, dan jumlah perjalanan dalam negeri di lima negara |
 | Ulasan | Sebaran bintang dan siapa yang datang untuk 124 atraksi Thailand, yang dipuji dan dikeluhkan di pantai Indonesia, nilai sembilan bandara, dan tautan ke ulasan asli tiap pilihan di Jelajah |
 | Manfaat | Setara PDB, Uang masuk 2025, Belanja per kunjungan, Dibanding 2019, dan asal pengunjung |
 | Akses | Aturan visa dan jarak untuk paspor yang dipilih, keterbukaan bagi 198 paspor, bandara |
@@ -51,7 +52,8 @@ Landing page dan dashboard yang membandingkan manfaat pariwisata bagi tiap negar
 | Bandara | [OurAirports](https://ourairports.com/data/), domain publik | 2026 |
 | Nilai pengulas | [UCI Travel Reviews](https://doi.org/10.24432/C56K6W), CC BY 4.0 | 2018 |
 | Pembacaan halaman | [Wikimedia Pageviews](https://pageviews.wmcloud.org) | Desember 2025 sampai November 2026 |
-| Harga tiket dan makanan | 56 halaman dan situs, daftarnya di `data/raw/guide_sources.csv` | Desember 2026 sampai Januari 2027 |
+| Harga tiket dan makanan | 69 halaman dan situs, daftarnya di `data/raw/guide_sources.csv` | Desember 2026 sampai Januari 2027 |
+| Perjalanan dalam negeri dan tiket warga | Kantor statistik dan kementerian pariwisata, kebanyakan lewat berita, daftarnya di `data/raw/guide_sources.csv` | 2024 sampai 2026 |
 | Koordinat kota | [GeoNames](https://www.geonames.org), CC BY 4.0, beberapa diisi manual | 2026 |
 | Ulasan atraksi Thailand | TripAdvisor, lewat [S09Z](https://github.com/S09Z/IS_Project_Thailand_Tourism_Recommendation), MIT | Sampai Juli 2025 |
 | Ulasan pantai Indonesia | [ID-CoastSent](https://github.com/sandykurniawan/ID-CoastSent-Dataset), label CC BY 4.0 | 2013 sampai 2025 |
@@ -67,6 +69,7 @@ Bentuk peta berasal dari Natural Earth lewat [world-atlas](https://github.com/to
 - Penerimaan 2025 belum ada untuk Vietnam dan Myanmar. Pengunjung Vietnam per asal adalah total ASEAN dikurangi sepuluh negara lain.
 - Cerita di Jelajah adalah deskripsi singkat yang ditulis untuk proyek ini, bukan laporan kunjungan. 105 dari 330 pilihan punya harga bersumber untuk orang dewasa asing; sisanya ditulis belum ada. Sebagian sumber adalah blog wisata, beberapa lebih lama dari 2026, dan nilai dolar memakai kurs yang dibulatkan. Cek situs resminya sebelum berangkat.
 - Contoh satu hari di Saran kota disusun dari pilihan yang ada di satu kota. Jam buka dan kemacetan tidak diperhitungkan, dan jaraknya garis lurus. Timor-Leste belum punya makanan.
+- Perjalanan dalam negeri dihitung berbeda di tiap negara, dan baru Indonesia, Malaysia, Thailand, Vietnam, dan Filipina yang angkanya ada di sini. Sembilan tempat punya tiket warga yang bersumber. Harga itu menggantikan harga turis asing kalau paspor yang dipilih di Akses berasal dari negara tersebut. Ongkos dan jadwal perjalanan tidak tersedia.
 - Ulasan baru mencakup Thailand, pantai Indonesia, dan sembilan bandara di Thailand, Vietnam, dan Malaysia, karena data ulasan terbuka untuk negara lain belum ditemukan. Yang disimpan hanya jumlahnya: tanpa teks ulasan dan tanpa nama pengulas. Sampel pantai punya jumlah ulasan yang sama untuk tiap bintang, jadi tidak ada nilai rata-ratanya. Topik dicari dengan kata kunci, jadi sebagian kecil ulasan bisa salah kelompok.
 - Aturan visa bisa berubah. Cek ke kedutaan sebelum berangkat.
 
