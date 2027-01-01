@@ -1,7 +1,7 @@
 "use strict";
 const D = window.DATA, M = window.MAP, $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
-const S = Object.assign({ c: "ID", metric: "arrivals", ben: "gdpShare", pass: "ID", city: 0, costc: "ID", days: 5, level: 60, rate: "", price: "food", theme: "all", pc: "all", more: false, xt: "all", xc: "all", xp: "all", gh: "ID", gc: "Bali", lh: "ID", lc: "Jakarta", lt: "all", saved: [], seen: [], rs: "most", rmore: false, rp: "", likes: ["heritage", "food"], w: { budget: 3, visa: 3, interest: 3, distance: 3 } }, JSON.parse(store.get("arrivals") || "{}"));
+const S = Object.assign({ c: "ID", metric: "arrivals", ben: "gdpShare", pass: "ID", city: 0, costc: "ID", days: 5, level: 60, rate: "", price: "food", theme: "all", pc: "all", more: false, xt: "all", xc: "all", xp: "all", gh: "ID", gc: "Bali", lh: "ID", lc: "Jakarta", lt: "all", still: false, saved: [], seen: [], rs: "most", rmore: false, rp: "", likes: ["heritage", "food"], w: { budget: 3, visa: 3, interest: 3, distance: 3 } }, JSON.parse(store.get("arrivals") || "{}"));
 let lang = store.get("lang") || "id";
 const L = (id, en) => (lang === "id" ? id : en);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -128,7 +128,7 @@ const VIEW = {
     <div class="strip hubs" role="group" aria-label="${L("Pilih kota atau daerah", "Choose a city or area")}">${hubs(S.gh).map((x) => `<button class="poster" id="u-${hubs(S.gh).indexOf(x)}" data-set="gc" data-val="${esc(x)}" aria-pressed="${x === k}">${art(face(x).n, face(x).t)}<span>${esc(hubName(x))}</span></button>`).join("")}</div>
     <section class="card s7 detail city"><figure>${art(f.n, f.t)}${f.n === k ? "" : `<figcaption>${esc(f.n)}</figcaption>`}</figure><div><h2>${esc(hubName(k))}</h2><p>${esc(L(...f.s))}</p><dl class="facts">${[[L("Hotel dan makan per hari, tarif resmi PBB", "Hotel and meals per day, official UN rate"), rate ? usd(rate[1] + rate[2]) : `${usd(D.countries[S.gh].median)} ${L("(nilai tengah negara)", "(country median)")}`], [S.pass === S.gh ? L("Dokumen perjalanan", "Travel document") : L(`Masuk dengan paspor ${name(S.pass)}`, `Entry with a passport from ${name(S.pass)}`), S.pass === S.gh ? L("Cukup KTP atau kartu identitas", "A national ID card is enough") : v.t]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></div></section>
     <section class="card s5 day"><h2>${L("Contoh satu hari", "A sample day")}</h2>${A.day.length > 1 ? "" : `<p>${L("Pilihannya belum cukup untuk menyusun satu hari. Lihat tempat terdekat di bawah.", "There are not enough entries to fill a day yet. See the nearest places below.")}</p>`}<ol>${A.day.map(([w, g], i) => `<li><button id="day-${i}" data-open="${esc(g.n)}">${art(g.n, g.t)}<span><small>${w}</small><b>${esc(g.n)}</b><small>${price(g)}</small></span></button></li>`).join("")}</ol>${paid.length ? `<p class="total">${span(sum(0), sum(1), "US$")}</p>` : ""}${A.day.length ? `<p class="small mute">${paid.length ? L(`Jumlah dari ${paid.length} pilihan yang ada harganya, per orang. `, `Total of the ${paid.length} with a known price, per person. `) : ""}${L("Urutannya hanya contoh. Cek jarak dan jam buka sebelum berangkat.", "The order is only an example. Check distances and opening hours before you go.")}</p>` : ""}${A.day.length ? `<button class="btn" id="keepday" data-keepday="${esc(JSON.stringify(A.day.map((x) => x[1].n)))}"${kept ? " disabled" : ""}>${icon(kept ? "saved" : "save")}${kept ? L("Sudah ada di rencana", "Already in your trip") : L("Simpan hari ini ke rencana", "Save this day to your trip")}</button>` : ""}</section>
-    ${Object.entries(KIND).map(([id, [, a, b]]) => { const { all, near } = A[id], few = all.slice(0, 4); return `<section class="ideas"><h2>${icon(id === "see" ? "city" : id)}${L(a, b)}${all.length > 4 ? ` <small>${L(`4 dari ${all.length}`, `4 of ${all.length}`)}</small>` : ""}</h2>${few.length ? `<div class="pcs">${few.map(card).join("")}</div>` : `<p class="card">${L("Belum ada pilihan di sini.", "Nothing here yet.")}${near ? ` ${L("Yang terdekat", "The nearest is")} <button class="link" data-open="${esc(near[1].n)}">${esc(near[1].n)}</button>, ${L(`sekitar ${nf(near[0])} km garis lurus.`, `about ${nf(near[0])} km away in a straight line.`)}` : ""}</p>`}</section>`; }).join("")}</div>`;
+    ${Object.entries(KIND).map(([id, [, a, b]]) => { const { all, near } = A[id], few = all; return `<section class="ideas"><h2>${icon(id === "see" ? "city" : id)}${L(a, b)}</h2>${few.length ? `<div class="${few.length > 3 ? "roll" : "pcs"}">${few.map(card).join("")}</div>` : `<p class="card">${L("Belum ada pilihan di sini.", "Nothing here yet.")}${near ? ` ${L("Yang terdekat", "The nearest is")} <button class="link" data-open="${esc(near[1].n)}">${esc(near[1].n)}</button>, ${L(`sekitar ${nf(near[0])} km garis lurus.`, `about ${nf(near[0])} km away in a straight line.`)}` : ""}</p>`}</section>`; }).join("")}</div>`;
   } },
 
   local: { ic: "local", n: () => L("Dalam negeri", "Domestic"), html() {
@@ -236,7 +236,7 @@ const VIEW = {
     return head(L("Metode, sumber, dan batasan", "Method, sources and limits"), L("Semua angka bisa dihitung ulang dari file CSV di repositori.", "Every number can be recomputed from the CSV files in the repository.")) + `<div class="grid">
     <section class="card"><h2>${L("Apa yang berkaitan dengan jumlah kunjungan", "What goes with the number of visits")}</h2><p>${L(`Model gravitasi (Poisson) pada ${G.n} pasang negara: ${G.origins} asal dan ${G.hosts} tujuan, tahun 2025. Ciri tetap tiap negara sudah diperhitungkan. Garis menunjukkan rentang kepercayaan 95%, garis tegak adalah nol.`, `Gravity model (Poisson) on ${G.n} country pairs: ${G.origins} origins and ${G.hosts} destinations, 2025. Fixed traits of each country are accounted for. Lines show the 95% confidence interval; the vertical line is zero.`)}</p><div class="bars gm">${ci(L("Bebas visa", "Visa free"), G.coef.free)}${ci(L("Jarak (log)", "Distance (log)"), G.coef.lkm)}${ci(L("Berbatasan darat", "Shared land border"), G.coef.border)}<h3>${L("Uji ulang bebas visa", "Re-tests of visa free")}</h3>${ci(L("Tanpa Malaysia", "Without Malaysia"), G.checks.noMalaysia)}${ci(L("Tanpa pasangan Kamboja dan Thailand", "Without the Cambodia and Thailand pair"), G.checks.noCambodiaThailand)}${ci(L("Hanya asal di luar ASEAN", "Only origins outside ASEAN"), G.checks.noAsean)}</div></section>
     <section class="card"><h2>${L("Cara rekomendasi dihitung", "How the recommendation is calculated")}</h2><p style="max-width:80ch">${L("Tiap negara mendapat nilai 0 sampai 1 untuk biaya (tarif resmi termurah = 1), visa (bebas = 1, saat tiba = 0,7, online = 0,5, urus dulu = 0), minat (peringkat pembacaan Wikipedia pada jenis yang dipilih), dan jarak (terdekat = 1). Nilai akhir adalah rata-rata berbobot dari empat hal itu. Nilai visa adalah pilihan penyusun, bukan hasil pengukuran.", "Each country gets 0 to 1 for cost (lowest official rate = 1), visa (free = 1, on arrival = 0.7, online = 0.5, before travel = 0), interest (rank of Wikipedia views for the chosen types) and distance (nearest = 1). The final score is the weighted average. The visa values are a design choice, not a measurement.")}</p></section>
-    <section class="card s7"><h2 style="margin-bottom:10px">${L("Sumber data", "Data sources")}</h2><div class="scroll"><table style="min-width:520px"><thead><tr><th>${L("Data", "Data")}</th><th>${L("Sumber", "Source")}</th><th>${L("Periode", "Period")}</th></tr></thead><tbody>${src.map(([a, b, u, y]) => `<tr><td>${a}</td><td><a href="${u}">${b}</a></td><td>${y}</td></tr>`).join("")}</tbody></table></div></section>
+    <section class="card s7"><h2 style="margin-bottom:10px">${L("Sumber data", "Data sources")}</h2><div class="scroll"><table><thead><tr><th>${L("Data", "Data")}</th><th>${L("Sumber", "Source")}</th><th>${L("Periode", "Period")}</th></tr></thead><tbody>${src.map(([a, b, u, y]) => `<tr><td>${a}</td><td><a href="${u}">${b}</a></td><td>${y}</td></tr>`).join("")}</tbody></table></div></section>
     <section class="card s5"><h2 style="margin-bottom:14px">${L("Batasan", "Limits")}</h2><ul class="list">${[
       L("Pembacaan Wikipedia dan nilai TripAdvisor menggambarkan minat, bukan jumlah orang yang datang. Keduanya condong ke pembaca berbahasa Inggris.", "Wikipedia views and TripAdvisor ratings describe interest, not how many people came. Both lean towards English readers."),
       L("Malaysia menghitung pengunjung harian, jadi jumlah kunjungannya lebih tinggi dan belanja per kunjungannya lebih rendah.", "Malaysia counts same-day visitors, so its visits are higher and its spending per visit is lower."),
@@ -385,24 +385,61 @@ const step = (n) => { goal = Math.round(goal ?? pos) + n; hold = performance.now
   $("#qs").addEventListener("pointerover", (e) => { const b = e.target.closest("[data-q]"); if (b && e.pointerType === "mouse") ask(+b.dataset.q); });
 }
 
+// Rows of cards drift to the left and start over. They wait while someone points at, touches or tabs into them.
+let belts = [], grab = null;
+addEventListener("pointermove", (e) => { if (!grab) return; const { b, x, from } = grab, dx = e.clientX - x; if (!grab.far && Math.abs(dx) < 6) return; grab.far = true; b.el.classList.add("drag"); b.el.scrollLeft = (((from - dx) % b.loop) + b.loop) % b.loop; });
+addEventListener("pointerup", () => { const g = grab; setTimeout(() => { grab = null; g?.b.el.classList.remove("drag"); }); });
+function roll(at = []) {
+  $$(".twin").forEach((e) => e.remove());
+  belts = $$(".strip,.vis,.stamps,.roll,.th").filter((e) => e.clientWidth && e.scrollWidth > e.clientWidth + 4).map((el, i) => {
+    const kids = [...el.children];
+    kids.forEach((k) => { const c = k.cloneNode(true); c.classList.add("twin"); c.setAttribute("aria-hidden", "true"); c.tabIndex = -1; [c, ...$$("[id]", c)].forEach((x) => x.removeAttribute("id")); el.append(c); });
+    const b = { el, loop: el.children[kids.length].offsetLeft - kids[0].offsetLeft, pos: at[i] || 0, wait: 0, over: false };
+    el.scrollLeft = b.pos;
+    if (el.dataset.belt) return Object.assign(el.belt, b), el.belt;
+    el.dataset.belt = 1; el.belt = b;
+    el.addEventListener("pointerenter", (e) => { b.over = e.pointerType === "mouse"; });
+    el.addEventListener("pointerleave", () => { b.over = false; });
+    el.addEventListener("touchstart", () => { b.wait = performance.now() + 3000; }, { passive: true });
+    el.addEventListener("touchend", () => { b.wait = performance.now() + 2500; });
+    el.addEventListener("wheel", () => { b.wait = performance.now() + 1500; }, { passive: true });
+    el.addEventListener("dragstart", (e) => e.preventDefault());
+    el.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse" && !e.button) grab = { b, x: e.clientX, from: el.scrollLeft, far: false }; });
+    el.addEventListener("click", (e) => { if (grab?.far) { e.preventDefault(); e.stopPropagation(); } }, true);
+    return b;
+  });
+}
+{
+  let before = 0;
+  const go = (t) => {
+    const dt = Math.min(0.1, (t - before) / 1000); before = t;
+    for (const b of document.hidden ? [] : belts) {
+      const r = b.el.getBoundingClientRect(), held = b.over || t < b.wait || b.el.matches(":focus-within:has(:focus-visible)") || S.still || calm.matches || $("#dlg").open || document.documentElement.classList.contains("intro");
+      if (held || r.bottom < 0 || r.top > innerHeight) { b.pos = b.el.scrollLeft; continue; }
+      b.pos = (b.pos + dt * 26) % b.loop; b.el.scrollLeft = b.pos;
+    }
+    requestAnimationFrame(go);
+  };
+  requestAnimationFrame(go);
+}
+
 let shown = null;
 function render() {
-  const tab = location.hash.slice(1), v = Object.hasOwn(VIEW, tab) ? VIEW[tab] : null, dark = document.documentElement.dataset.theme === "dark", keep = document.activeElement?.id, strip = $(".strip")?.scrollLeft;
+  const tab = location.hash.slice(1), v = Object.hasOwn(VIEW, tab) ? VIEW[tab] : null, dark = document.documentElement.dataset.theme === "dark", keep = document.activeElement?.id, at = shown === tab ? belts.map((b) => b.pos) : [];
   document.documentElement.lang = lang;
   $("#land").hidden = !!v; $("#app").hidden = !v;
-  $$("[data-tools]").forEach((e, i) => (e.innerHTML = `<button class="tool" id="lang${i}" data-lang aria-label="${L("Switch to English", "Ganti ke bahasa Indonesia")}">${L("EN", "ID")}</button><button class="tool" id="dark${i}" data-dark aria-label="${dark ? L("Mode terang", "Light mode") : L("Mode gelap", "Dark mode")}">${icon(dark ? "sun" : "moon")}</button>`));
+  $$("[data-tools]").forEach((e, i) => (e.innerHTML = `<button class="tool" id="lang${i}" data-lang aria-label="${L("Switch to English", "Ganti ke bahasa Indonesia")}">${L("EN", "ID")}</button><button class="tool" id="dark${i}" data-dark aria-label="${dark ? L("Mode terang", "Light mode") : L("Mode gelap", "Dark mode")}">${icon(dark ? "sun" : "moon")}</button>${calm.matches ? "" : `<button class="tool" id="still${i}" data-toggle="still" aria-pressed="${S.still}" aria-label="${L("Hentikan kartu yang bergerak", "Stop the moving cards")}">${icon(S.still ? "play" : "pause")}</button>`}`));
   if (v) {
     $("#nav").setAttribute("aria-label", L("Bagian dashboard", "Dashboard sections"));
     $("#nav").innerHTML = Object.entries(VIEW).map(([k, x]) => `<a id="n-${k}" href="#${k}"${k === tab ? ' aria-current="page"' : ""}>${icon(x.ic)}${x.n()}</a>`).join("");
     $("#view").classList.toggle("enter", shown !== tab); $("#view").innerHTML = v.html(); v.after?.();
-    if (strip != null && $(".strip")) $(".strip").scrollLeft = strip;
     document.title = `${v.n()} | Arrivals`;
     if (shown !== tab) { scrollTo(0, 0); const n = $("#nav [aria-current]"); n.parentNode.scrollLeft = n.offsetLeft - 60; }
   } else {
     landing(); document.title = L("Arrivals: pariwisata ASEAN", "Arrivals: ASEAN tourism");
     if (shown && Object.hasOwn(VIEW, shown)) { const t = tab && document.getElementById(tab); t ? t.scrollIntoView() : scrollTo(0, 0); }
   }
-  shown = tab || "top";
+  shown = tab || "top"; roll(at);
   if (keep) document.getElementById(keep)?.focus({ preventScroll: true });
 }
 const save = () => store.set("arrivals", JSON.stringify(S));
@@ -436,7 +473,7 @@ document.addEventListener("click", (e) => {
 document.addEventListener("change", (e) => {
   const k = e.target.dataset.key;
   if (k) { S[k] = e.target.value; if (k === "costc") S.city = 0; if (k[0] === "x") seen12 = 12; save(); render(); }
-  if (e.target.id === "lp") { S.pass = e.target.value; save(); stamps(); }
+  if (e.target.id === "lp") { S.pass = e.target.value; save(); stamps(); roll(); }
 });
 document.addEventListener("input", (e) => {
   const t = e.target, k = { "n-days": "days", "n-level": "level", "n-rate": "rate" }[t.id];
@@ -444,7 +481,8 @@ document.addEventListener("input", (e) => {
   if (t.dataset.w) { S.w[t.dataset.w] = +t.value; save(); matchOut(); }
 });
 addEventListener("hashchange", render);
-addEventListener("resize", line);
+addEventListener("resize", () => { line(); roll(belts.map((b) => b.pos)); });
+document.fonts?.ready.then(() => roll(belts.map((b) => b.pos)));
 const root = document.documentElement;
 root.dataset.theme = store.get("theme") || root.dataset.theme || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light");
 render();

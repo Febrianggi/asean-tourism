@@ -31,6 +31,8 @@ Landing page dan dashboard yang membandingkan manfaat pariwisata bagi tiap negar
 | Cari negara | Urutan dari paspor, minat, dan bobotmu, diuji dengan 1.000 bobot acak |
 | Metode | Hasil model, cara penilaian, sumber, dan batasan |
 
+Baris kartu bergerak sendiri. Kartunya berhenti saat ditunjuk, disentuh, atau dipilih dengan Tab, tombol jeda di sebelah tombol tema menghentikannya seterusnya, dan kartunya diam kalau perangkat meminta gerakan dikurangi.
+
 ## Metode
 
 1. **Perbandingan negara.** Penerimaan adalah porsi perjalanan dalam ekspor jasa dikali ekspor jasa, lalu dibagi PDB dan jumlah kunjungan.

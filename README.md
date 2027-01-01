@@ -31,6 +31,8 @@ A landing page and dashboard that compare what tourism brings each ASEAN country
 | Find a country | Ranking from your passport, interests and weights, with a test on 1,000 random weightings |
 | Method | Model results, scoring, sources and limits |
 
+Rows of cards drift by themselves. They stop when you point at, touch or tab into them, the pause button next to the theme button stops them for good, and they never move when the system asks for reduced motion.
+
 ## Method
 
 1. **Country comparison.** Receipts are the travel share of service exports multiplied by service exports, then divided by GDP and by visits.
