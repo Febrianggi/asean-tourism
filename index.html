@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
+<div id="intro" aria-hidden="true"><canvas></canvas><p>Arrivals</p><button tabindex="-1" data-en="Skip">Lewati</button></div>
+<script>try{if(!sessionStorage.intro&&!location.hash&&!matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElement.classList.add("intro"),sessionStorage.intro=1}catch{}</script>
 <div id="land">
 <header class="hero" id="hero">
   <div class="bg" id="bg" aria-hidden="true"><img class="photo" alt=""><img class="photo" alt=""></div>
@@ -22,7 +24,7 @@
   <div class="deck" id="deck" role="group"></div>
 </header>
 <section class="sec" id="questions"><div class="wrap">
-  <h2 data-en="Five questions before you pick a country">Lima pertanyaan sebelum memilih negara</h2>
+  <h2 data-en="Before you pick a country">Sebelum memilih negara</h2>
   <div class="ask"><figure class="stage" id="stage"></figure><ul id="qs"></ul></div>
 </div></section>
 <section class="sec pass" id="passport"><img class="photo" src="assets/photos/heritage.jpg" alt="" loading="lazy"><div class="wrap">
@@ -58,6 +60,6 @@
 </div>
 <noscript><p style="padding:24px">Halaman ini perlu JavaScript. This page needs JavaScript.</p></noscript>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
-<script src="assets/data.js"></script><script src="assets/guide.js"></script><script src="assets/reviews.js"></script><script src="assets/map.js"></script><script src="assets/photos.js"></script><script src="assets/pics.js"></script><script src="assets/credits.js"></script><script src="assets/icons.js"></script><script src="assets/app.js"></script>
+<script src="assets/data.js"></script><script src="assets/guide.js"></script><script src="assets/reviews.js"></script><script src="assets/map.js"></script><script src="assets/photos.js"></script><script src="assets/pics.js"></script><script src="assets/credits.js"></script><script src="assets/icons.js"></script><script src="assets/app.js"></script><script src="assets/intro.js"></script>
 </body>
 </html>
