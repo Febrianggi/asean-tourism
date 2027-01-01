@@ -30,7 +30,8 @@ const hostOpts = (cur) => opts(D.hosts.map((h) => [h, name(h)]).sort((a, b) => a
 const passOpts = (cur) => opts(Object.keys(D.origins).map((o) => [o, name(o)]).sort((a, b) => a[1].localeCompare(b[1])), cur);
 const pick = (key, label, html) => `<div class="pick"><label for="f-${key}">${label}</label><select id="f-${key}" data-key="${key}">${html}</select></div>`;
 const chip = (key, val, label, on, ic) => `<button class="chip" id="c-${key}-${val}" data-set="${key}" data-val="${val}" aria-pressed="${on}">${ic ? icon(ic) : ""}${label}</button>`;
-const head = (t, p) => `<div class="head"><h1 tabindex="-1">${t}</h1><p>${p}</p></div>`;
+const BANNER = { benefits: "TH", access: "SG", cost: "food", places: "beach", interest: "heritage", match: "VN", method: "nature" };
+const head = (t, p) => { const k = BANNER[location.hash.slice(1)] || S.c; return `<header class="head"><img src="${wide(k)}" alt=""><div><h1>${t}</h1><p>${p}</p></div><small>${esc(PHOTOS[k][lang])}</small></header>`; };
 const last = (h) => D.countries[h].arrivals.at(-1);
 
 const METRIC = {
@@ -208,53 +209,69 @@ function stamps() {
   $("#stamps").innerHTML = list.map(([h, v]) => `<div class="stamp"><img src="${poster(h)}" alt=""><div><b>${name(h)}</b><small>${v.t}</small></div></div>`).join("");
 }
 
-// Hero: a looping row of country cards. The card in the middle sets the background photo.
-const ORDER = ["ID", "TH", "VN", "SG", "KH", "PH", "MY", "LA", "MM", "BN", "TL"], N = ORDER.length;
-let pos = 0, layer = 0, scene = null, asked = 0, ask;
+// Hero: country cards on a wheel that turns clockwise. The card nearest the top sets the background photo.
+const ORDER = ["VN", "TH", "ID", "SG", "KH", "PH", "MY", "LA", "MM", "BN", "TL"], N = ORDER.length, SECONDS = 7;
+const calm = matchMedia("(prefers-reduced-motion:reduce)");
+let pos = 0, goal = null, turning = !calm.matches, hold = 0, drag = null, over = false, scene = null, layer = 0, asked = 0, ask;
 const mod = (n) => ((n % N) + N) % N, away = (i) => { const d = mod(i - pos); return d > N / 2 ? d - N : d; };
 function deck() {
   $("#deck").setAttribute("aria-label", L("Pilih negara", "Choose a country"));
-  $("#deck").innerHTML = ORDER.map((h, i) => `<button class="k" id="k-${h}" data-k="${i}"><img src="${poster(h)}" alt="" draggable="false"><span>${name(h)}</span></button>`).join("") + `<button class="arrow prev" id="prev" data-step="-1" aria-label="${L("Negara sebelumnya", "Previous country")}">${icon("arrow")}</button><button class="arrow next" id="next" data-step="1" aria-label="${L("Negara berikutnya", "Next country")}">${icon("arrow")}</button><p class="cap" aria-live="polite"></p>`;
-  place(); settle();
+  $("#deck").innerHTML = ORDER.map((h, i) => `<button class="k" id="k-${h}" data-k="${i}"><span class="in"><img src="${poster(h)}" alt="" draggable="false"><b>${name(h)}</b></span></button>`).join("") + `<button class="arrow prev" id="prev" data-step="-1" aria-label="${L("Negara sebelumnya", "Previous country")}">${icon("arrow")}</button><button class="arrow next" id="next" data-step="1" aria-label="${L("Negara berikutnya", "Next country")}">${icon("arrow")}</button><div class="cap"><p></p><button id="turn" data-turn></button></div>`;
+  scene = null; place();
 }
 function place() {
   $$(".k").forEach((e, i) => {
     const d = away(i), a = Math.abs(d);
     e.style.transform = `translate(${d * 106}%, ${d * d * 1.5}%) rotate(${d * 1.7}deg) scale(${1.02 - a * 0.035})`;
-    e.style.opacity = a > 4.6 ? 0 : 1; e.style.zIndex = 20 - Math.round(a); e.tabIndex = a < 0.5 ? 0 : -1;
-    a < 0.5 ? e.setAttribute("aria-current", "true") : e.removeAttribute("aria-current");
+    e.style.opacity = Math.max(0, Math.min(1, (5.3 - a) * 2)); e.style.zIndex = 20 - Math.round(a);
   });
+  const now = mod(Math.round(pos)); if (scene !== now) show(now);
 }
-function settle() {
-  pos = mod(Math.round(pos)); place();
-  const h = ORDER[pos], c = D.countries[h], p = PHOTOS[h];
-  $(".cap").innerHTML = `<b>${esc(p[lang])}, ${name(h)}.</b> ${big(c.arrivals.at(-1))} ${L("kunjungan pada 2025", "visits in 2025")}`;
-  if (scene === h) return;
-  scene = h;
-  const im = $$("#bg img")[(layer ^= 1)], old = $$("#bg img")[layer ^ 1];
-  im.onload = () => { if (scene === h) { im.classList.add("on"); old.classList.remove("on"); } };
+function show(now) {
+  const h = ORDER[now], p = PHOTOS[h], first = scene == null, im = $$("#bg img")[(layer ^= 1)], old = $$("#bg img")[layer ^ 1];
+  scene = now;
+  $$(".k").forEach((e, i) => { e.tabIndex = i === now ? 0 : -1; i === now ? e.setAttribute("aria-current", "true") : e.removeAttribute("aria-current"); });
+  $(".cap p").innerHTML = `<b>${esc(p[lang])}, ${name(h)}.</b> ${big(last(h))} ${L("kunjungan pada 2025", "visits in 2025")}`;
+  $("#turn").innerHTML = icon(turning ? "pause" : "play"); $("#turn").setAttribute("aria-label", turning ? L("Hentikan putaran", "Stop the turning") : L("Putar lagi", "Start turning"));
+  im.onload = () => { if (scene === now) { im.classList.add("on"); old.classList.remove("on"); } };
   im.classList.remove("on"); im.src = wide(h);
+  if (!first || turning) new Image().src = wide(ORDER[mod(now - 1)]);
 }
-const step = (n) => { pos += n; settle(); };
+const step = (n) => { goal = Math.round(goal ?? pos) + n; hold = performance.now() + 4000; };
 {
-  const el = $("#deck"); let from = null, start = 0, moved = false;
-  el.addEventListener("pointerdown", (e) => { if (e.button) return; from = e.clientX; start = pos; moved = false; });
+  const el = $("#deck"); let before = 0;
+  const frame = (t) => {
+    const dt = Math.min(0.1, (t - before) / 1000); before = t;
+    if (!$("#land").hidden && !document.hidden && !drag) {
+      if (goal != null) { pos = calm.matches || Math.abs(goal - pos) < 0.002 ? goal : pos + (goal - pos) * (1 - Math.exp(-dt * 7)); if (pos === goal) goal = null; place(); }
+      else if (turning && !over && t > hold && scrollY < innerHeight) { pos -= dt / SECONDS; place(); }
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  el.addEventListener("pointerover", (e) => { over = e.pointerType === "mouse" && !!e.target.closest("button"); });
+  el.addEventListener("pointerleave", () => { over = false; });
+  el.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) over = true; });
+  el.addEventListener("focusout", () => { over = false; });
+  el.addEventListener("pointerdown", (e) => { if (!e.button) drag = { x: e.clientX, pos, far: false }; });
   addEventListener("pointermove", (e) => {
-    if (from == null) return;
-    const dx = e.clientX - from; if (!moved && Math.abs(dx) < 6) return;
-    moved = true; el.classList.add("drag"); pos = start - dx / ($(".k").offsetWidth * 1.06); place();
+    if (!drag) return;
+    const dx = e.clientX - drag.x; if (!drag.far && Math.abs(dx) < 6) return;
+    drag.far = true; goal = null; pos = drag.pos - dx / ($(".k").offsetWidth * 1.06); place();
   });
-  const end = () => { if (from == null) return; from = null; el.classList.remove("drag"); if (moved) settle(); };
+  let moved = false;
+  const end = () => { if (!drag) return; moved = drag.far; drag = null; if (moved) step(0); };
   addEventListener("pointerup", end); addEventListener("pointercancel", end);
   el.addEventListener("click", (e) => {
     if (moved) { moved = false; return; }
     const b = e.target.closest("button"); if (!b) return;
+    if ("turn" in b.dataset) { turning = !turning; hold = 0; over = false; $("#turn").innerHTML = icon(turning ? "pause" : "play"); $("#turn").setAttribute("aria-label", turning ? L("Hentikan putaran", "Stop the turning") : L("Putar lagi", "Start turning")); return; }
     if (b.dataset.step) return step(+b.dataset.step);
-    const d = away(+b.dataset.k); if (d) return step(d);
-    S.c = ORDER[pos]; save(); location.hash = "overview";
+    if (+b.dataset.k !== scene) return step(Math.round(away(+b.dataset.k) + pos) - Math.round(pos));
+    S.c = ORDER[scene]; save(); location.hash = "overview";
   });
-  el.addEventListener("keydown", (e) => { const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (n) { e.preventDefault(); step(n); if (e.target.matches(".k")) $("#k-" + ORDER[pos]).focus(); } });
-  if (matchMedia("(hover:hover) and (prefers-reduced-motion:no-preference)").matches)
+  el.addEventListener("keydown", (e) => { const n = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!n) return; e.preventDefault(); const to = mod(scene + n); step(n); if (e.target.matches(".k")) $("#k-" + ORDER[to]).focus(); });
+  if (matchMedia("(hover:hover)").matches && !calm.matches)
     $("#hero").addEventListener("pointermove", (e) => { $("#bg").style.transform = `translate(${(0.5 - e.clientX / innerWidth) * 28}px, ${(0.5 - e.clientY / innerHeight) * 18}px)`; });
   $("#qs").addEventListener("click", (e) => { const b = e.target.closest("[data-q]"); if (b) ask(+b.dataset.q); });
   $("#qs").addEventListener("pointerover", (e) => { const b = e.target.closest("[data-q]"); if (b && e.pointerType === "mouse") ask(+b.dataset.q); });
@@ -269,7 +286,7 @@ function render() {
   if (v) {
     $("#nav").setAttribute("aria-label", L("Bagian dashboard", "Dashboard sections"));
     $("#nav").innerHTML = Object.entries(VIEW).map(([k, x]) => `<a id="n-${k}" href="#${k}"${k === tab ? ' aria-current="page"' : ""}>${icon(x.ic)}${x.n()}</a>`).join("");
-    $("#view").innerHTML = v.html(); v.after?.();
+    $("#view").classList.toggle("enter", shown !== tab); $("#view").innerHTML = v.html(); v.after?.();
     if (strip != null && $(".strip")) $(".strip").scrollLeft = strip;
     document.title = `${v.n()} | Arrivals`;
     if (shown !== tab) { scrollTo(0, 0); const n = $("#nav [aria-current]"); n.parentNode.scrollLeft = n.offsetLeft - 60; }
