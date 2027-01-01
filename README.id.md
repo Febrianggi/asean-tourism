@@ -19,7 +19,7 @@ Landing page dan dashboard yang membandingkan manfaat pariwisata bagi tiap negar
 | Bagian | Isi |
 |---|---|
 | Ringkasan | Peta menurut lima ukuran, rincian negara, kunjungan per tahun |
-| Jelajah | 124 tempat dan makanan dengan cerita singkat, perkiraan biaya kalau ada sumbernya, filter, tombol acak yang mendahulukan pilihan yang belum dilihat, dan daftar rencana dengan totalnya |
+| Jelajah | 166 tempat dan makanan dengan cerita singkat, perkiraan biaya kalau ada sumbernya, filter, tombol acak yang mendahulukan pilihan yang belum dilihat, dan daftar rencana dengan totalnya |
 | Ulasan | Sebaran bintang dan siapa yang datang untuk 124 atraksi Thailand, yang dipuji dan dikeluhkan di pantai Indonesia, nilai sembilan bandara, dan tautan ke ulasan asli tiap pilihan di Jelajah |
 | Manfaat | Setara PDB, Uang masuk 2025, Belanja per kunjungan, Dibanding 2019, dan asal pengunjung |
 | Akses | Aturan visa dan jarak untuk paspor yang dipilih, keterbukaan bagi 198 paspor, bandara |
@@ -63,7 +63,7 @@ Bentuk peta berasal dari Natural Earth lewat [world-atlas](https://github.com/to
 - Tarif harian adalah batas atas untuk staf pemerintah AS, bukan harga backpacker. Harga tiket pesawat tidak termasuk.
 - Malaysia menghitung pengunjung harian, dan Brunei memakai cara hitung lain sebelum pandemi.
 - Penerimaan 2025 belum ada untuk Vietnam dan Myanmar. Pengunjung Vietnam per asal adalah total ASEAN dikurangi sepuluh negara lain.
-- Cerita di Jelajah adalah deskripsi singkat yang ditulis untuk proyek ini, bukan laporan kunjungan. 64 dari 124 pilihan punya harga bersumber untuk orang dewasa asing; sisanya ditulis belum ada. Sebagian sumber adalah blog wisata, beberapa lebih lama dari 2026, dan nilai dolar memakai kurs yang dibulatkan. Cek situs resminya sebelum berangkat.
+- Cerita di Jelajah adalah deskripsi singkat yang ditulis untuk proyek ini, bukan laporan kunjungan. 64 dari 166 pilihan punya harga bersumber untuk orang dewasa asing; sisanya ditulis belum ada. Sebagian sumber adalah blog wisata, beberapa lebih lama dari 2026, dan nilai dolar memakai kurs yang dibulatkan. Cek situs resminya sebelum berangkat.
 - Ulasan baru mencakup Thailand, pantai Indonesia, dan sembilan bandara di Thailand, Vietnam, dan Malaysia, karena data ulasan terbuka untuk negara lain belum ditemukan. Yang disimpan hanya jumlahnya: tanpa teks ulasan dan tanpa nama pengulas. Sampel pantai punya jumlah ulasan yang sama untuk tiap bintang, jadi tidak ada nilai rata-ratanya. Topik dicari dengan kata kunci, jadi sebagian kecil ulasan bisa salah kelompok.
 - Aturan visa bisa berubah. Cek ke kedutaan sebelum berangkat.
 

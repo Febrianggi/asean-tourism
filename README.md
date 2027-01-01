@@ -19,7 +19,7 @@ A landing page and dashboard that compare what tourism brings each ASEAN country
 | Section | What it shows |
 |---|---|
 | Overview | Map coloured by five measures, country details, visits per year |
-| Explore | 124 places and dishes with a short story, an estimated cost where a source gives one, filters, a shuffle that shows unseen ones first, and a trip list with a total |
+| Explore | 166 places and dishes with a short story, an estimated cost where a source gives one, filters, a shuffle that shows unseen ones first, and a trip list with a total |
 | Reviews | Star split and who came for 124 Thai attractions, what people praise and complain about at Indonesian beaches, ratings of nine airports, and links to the original reviews of every guide entry |
 | Benefits | Relative to GDP, Receipts in 2025, Spending per visit, Compared with 2019, and where visitors come from |
 | Access | Visa rule and distance for the chosen passport, openness to 198 passports, airports |
@@ -63,7 +63,7 @@ Map shapes come from Natural Earth through [world-atlas](https://github.com/topo
 - The daily rates are upper limits for US government staff, not backpacker prices. Flight prices are not included.
 - Malaysia counts same-day visitors, and Brunei used another way of counting before the pandemic.
 - Receipts for 2025 are missing for Viet Nam and Myanmar. Viet Nam's visitors by origin are the ASEAN total minus the other ten countries.
-- The stories in Explore are short descriptions written for this project, not reports from a visit. 64 of the 124 entries have a sourced price for a foreign adult; the rest say there is none yet. Some sources are travel blogs, a few older than 2026, and dollar amounts use rounded exchange rates. Check the official site before you go.
+- The stories in Explore are short descriptions written for this project, not reports from a visit. 64 of the 166 entries have a sourced price for a foreign adult; the rest say there is none yet. Some sources are travel blogs, a few older than 2026, and dollar amounts use rounded exchange rates. Check the official site before you go.
 - Reviews cover Thailand, Indonesian beaches and nine airports in Thailand, Viet Nam and Malaysia, because no open review data was found for the rest. Only counts are stored: no review text and no reviewer names. The beach sample has the same number of reviews for each star, so it gives no average rating. Topics are found by keyword, so a few reviews land in the wrong one.
 - Visa rules change. Check the embassy before you travel.
 
