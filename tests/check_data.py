@@ -34,6 +34,12 @@ for h in H:
     assert c["visaFree"] + c["visaArrival"] + c["visaOnline"] + c["visaBefore"] == D["passports"] - 1, h
     assert all(x[2] > 0 for x in c["places"]) and c["posts"]
 
+# reviews: counts only, no text from a reviewer
+V = json.loads(open("assets/reviews.js", encoding="utf-8").read()[len("window.REVIEWS="):].rstrip(";\n"))
+assert all(sum(r[4]) >= 500 and len(r) == 6 and r[3].startswith("https://www.tripadvisor.com/") and sum(r[5]) for r in V["thai"])
+assert len(V["airports"]) == 9 and sum(sum(a[2]) for a in V["airports"]) == 33257
+assert V["coast"]["negative"]["topics"][0][0] == "clean" and [x[0] for x in V["coast"]["positive"]["topics"][:2]] == ["view", "shade"]
+
 # numbers typed into the page text
 page = open("index.html", encoding="utf-8").read()
 assert f'{D["asean"][-1] / 1e6:.1f} million' in page and str(D["gravity"]["n"]) in page
