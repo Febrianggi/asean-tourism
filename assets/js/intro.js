@@ -3,7 +3,7 @@
 window.playIntro = () => {
   const el = document.getElementById("intro"), root = document.documentElement, cv = el.querySelector("canvas"), g = cv.getContext("2d"), word = el.querySelector("p");
   const spot = [...document.querySelectorAll(".brand svg")].find((s) => s.getClientRects().length), dpr = Math.min(devicePixelRatio || 1, 2);
-  root.classList.add("intro"); el.classList.remove("out");
+  root.classList.add("intro"); el.classList.remove("out"); window.introOn = true; // from here finish() ends it
   const W = innerWidth, H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const clamp = (x) => Math.min(1, Math.max(0, x)), ease = (x) => { x = clamp(x); return x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2; }, part = (t, a, b) => ease((t - a) / (b - a)), mix = (a, b, k) => a + (b - a) * k;
   // turns p around the line through the origin with direction (x, y, z)
@@ -37,7 +37,7 @@ window.playIntro = () => {
   const at = (u) => { const i = Math.min(2, Math.floor(u)); return curve(...path[i], u - i); };
   const END = 3600; let start = null, raf = 0, done = false;
   function finish() {
-    if (done) return; done = true; cancelAnimationFrame(raf); el.classList.add("out"); setTimeout(() => { root.classList.remove("intro"); }, 380);
+    if (done) return; done = true; cancelAnimationFrame(raf); el.classList.add("out"); setTimeout(() => { root.classList.remove("intro"); window.introOn = false; }, 380);
     removeEventListener("keydown", finish); removeEventListener("wheel", finish); el.removeEventListener("click", finish);
   }
   function frame(now) {
@@ -58,5 +58,5 @@ window.playIntro = () => {
   word.style.visibility = "hidden"; raf = requestAnimationFrame(frame);
   addEventListener("keydown", finish); addEventListener("wheel", finish, { passive: true }); el.addEventListener("click", finish);
 };
-if (document.documentElement.classList.contains("intro")) Promise.race([document.fonts.ready, new Promise((ok) => setTimeout(ok, 1200))]).then(() => playIntro());
+if (document.documentElement.classList.contains("intro")) Promise.race([document.fonts.ready, new Promise((ok) => setTimeout(ok, 1200))]).then(() => { if (document.documentElement.classList.contains("intro")) playIntro(); });
 document.querySelector(".top .brand").addEventListener("click", () => { if (!matchMedia("(prefers-reduced-motion:reduce)").matches) playIntro(); });

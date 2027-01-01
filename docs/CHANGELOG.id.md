@@ -8,6 +8,7 @@ Semua perubahan pada situs, yang terbaru di atas.
 
 ## Daftar Isi
 
+- [2027-01-01: Tombol Esc melewati pembuka](#2027-01-01-tombol-esc-melewati-pembuka)
 - [2027-01-01: Berkas dirapikan ke folder, changelog ditambahkan](#2027-01-01-berkas-dirapikan-ke-folder-changelog-ditambahkan)
 - [2027-01-01: Dimuat bertahap dan warna senja](#2027-01-01-dimuat-bertahap-dan-warna-senja)
 - [`42a3df3` (2027-01-01): Baris kartu bergerak dan panah dropdown masuk](#42a3df3-2027-01-01-baris-kartu-bergerak-dan-panah-dropdown-masuk)
@@ -21,6 +22,17 @@ Semua perubahan pada situs, yang terbaru di atas.
 - [`1280c85` (2027-01-01): Foto tempat dan makanan](#1280c85-2027-01-01-foto-tempat-dan-makanan)
 - [`077671c` (2027-01-01): Kartu negara berputar dan warna baru](#077671c-2027-01-01-kartu-negara-berputar-dan-warna-baru)
 - [`aed93e1` (2027-01-01): Versi pertama](#aed93e1-2027-01-01-versi-pertama)
+
+## 2027-01-01: Tombol Esc melewati pembuka
+
+Tombol Esc sekarang melewati pesawat kertas sejak awal, juga saat halaman masih dimuat.
+
+### Berkas berubah (4)
+
+- `M` `index.html` — menunggu Esc sebelum skrip lain datang
+- `M` `assets/js/intro.js` — tidak mulai kalau sudah dilewati
+- `M` `docs/CHANGELOG.md` — catatan ini
+- `M` `docs/CHANGELOG.id.md` — catatan yang sama dalam bahasa Indonesia
 
 ## 2027-01-01: Berkas dirapikan ke folder, changelog ditambahkan
 

@@ -11,7 +11,8 @@
 </head>
 <body>
 <div id="intro" aria-hidden="true"><canvas></canvas><p>Arrivals</p><button tabindex="-1" data-en="Skip">Lewati</button></div>
-<script>try{if(!sessionStorage.intro&&!location.hash&&!matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElement.classList.add("intro"),sessionStorage.intro=1}catch{}</script>
+<script>try{if(!sessionStorage.intro&&!location.hash&&!matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElement.classList.add("intro"),sessionStorage.intro=1}catch{}
+{const skip=()=>{if(!window.introOn)document.documentElement.classList.remove("intro")};addEventListener("keydown",(e)=>{if(e.key==="Escape")skip()});document.getElementById("intro").addEventListener("click",skip)}</script>
 <div id="land">
 <header class="hero" id="hero">
   <div class="bg" id="bg" aria-hidden="true"><img class="photo" alt=""><img class="photo" alt=""></div>

@@ -8,6 +8,7 @@ Every change to the site, newest first.
 
 ## Contents
 
+- [2027-01-01: Escape skips the opening](#2027-01-01-escape-skips-the-opening)
 - [2027-01-01: Files sorted into folders, changelog added](#2027-01-01-files-sorted-into-folders-changelog-added)
 - [2027-01-01: Loading bit by bit and dusk colours](#2027-01-01-loading-bit-by-bit-and-dusk-colours)
 - [`42a3df3` (2027-01-01): Moving card rows and inset select arrows](#42a3df3-2027-01-01-moving-card-rows-and-inset-select-arrows)
@@ -21,6 +22,17 @@ Every change to the site, newest first.
 - [`1280c85` (2027-01-01): Photos of places and dishes](#1280c85-2027-01-01-photos-of-places-and-dishes)
 - [`077671c` (2027-01-01): Turning country cards and a new palette](#077671c-2027-01-01-turning-country-cards-and-a-new-palette)
 - [`aed93e1` (2027-01-01): First version](#aed93e1-2027-01-01-first-version)
+
+## 2027-01-01: Escape skips the opening
+
+The Escape key now skips the paper plane from the very first moment, also while the page is still loading.
+
+### Changed files (4)
+
+- `M` `index.html` — listens for Escape before the scripts arrive
+- `M` `assets/js/intro.js` — does not start after it was skipped
+- `M` `docs/CHANGELOG.md` — this entry
+- `M` `docs/CHANGELOG.id.md` — same entry in Indonesian
 
 ## 2027-01-01: Files sorted into folders, changelog added
 
