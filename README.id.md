@@ -33,6 +33,14 @@ Landing page dan dashboard yang membandingkan manfaat pariwisata bagi tiap negar
 
 Baris kartu bergerak sendiri. Kartunya berhenti saat ditunjuk, disentuh, atau dipilih dengan Tab, tombol jeda di sebelah tombol tema menghentikannya seterusnya, dan kartunya diam kalau perangkat meminta gerakan dikurangi.
 
+## Dimuat bertahap
+
+Tidak ada yang dimuat sebelum dibutuhkan:
+
+- **Data:** tiap tab mengambil datanya sendiri saat pertama dibuka.
+- **Foto:** petak berwarna menahan tempatnya, lalu fotonya diambil saat petak itu terlihat. Kartu memakai versi kecil; versi besar dimuat saat sebuah tempat dibuka.
+- **Kunjungan berikutnya:** foto dan font diambil dari perangkat (`sw.js`, hanya di situs yang sudah terbit).
+
 ## Metode
 
 1. **Perbandingan negara.** Penerimaan adalah porsi perjalanan dalam ekspor jasa dikali ekspor jasa, lalu dibagi PDB dan jumlah kunjungan.

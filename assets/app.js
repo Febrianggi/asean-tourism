@@ -1,5 +1,5 @@
 "use strict";
-const D = window.DATA, M = window.MAP, $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+const D = window.DATA, $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 const S = Object.assign({ c: "ID", metric: "arrivals", ben: "gdpShare", pass: "ID", city: 0, costc: "ID", days: 5, level: 60, rate: "", price: "food", theme: "all", pc: "all", more: false, xt: "all", xc: "all", xp: "all", gh: "ID", gc: "Bali", lh: "ID", lc: "Jakarta", lt: "all", still: false, saved: [], seen: [], rs: "most", rmore: false, rp: "", likes: ["heritage", "food"], w: { budget: 3, visa: 3, interest: 3, distance: 3 } }, JSON.parse(store.get("arrivals") || "{}"));
 let lang = store.get("lang") || "id";
@@ -10,13 +10,20 @@ const big = (x) => x >= 1e9 ? nf(x / 1e9, 1) + L(" miliar", " billion") : x >= 1
 const usd = (x) => "US$" + (x >= 1e6 ? big(x) : nf(x));
 const name = (k) => D.origins[k][lang];
 const icon = (k) => `<svg class="ic" viewBox="0 0 256 256" aria-hidden="true">${ICON[k]}</svg>`;
-const poster = (h) => `assets/photos/${h}-s.jpg`, wide = (h) => `assets/photos/${h}.jpg`;
+// Photos load one by one: a tile holds the place, and the file is fetched only when that tile comes into view.
+const got = new Set(), wide = (h) => `assets/photos/${h}${innerWidth <= 760 ? "-m" : ""}.webp`;
+const photo = (src) => `<img ${got.has(src) ? "" : "data-"}src="${src}" alt="" draggable="false">`, poster = (h) => photo(`assets/photos/${h}-s.webp`);
+const eye = new IntersectionObserver((all) => all.forEach(({ target: e, isIntersecting }) => {
+  if (!isIntersecting) return;
+  eye.unobserve(e); got.add(e.dataset.src); e.classList.add("fade"); e.src = e.dataset.src; e.removeAttribute("data-src");
+}), { rootMargin: "120px", scrollMargin: "120px" });
+const watch = () => $$("img[data-src]:not([data-wait])").forEach((e) => eye.observe(e));
 const THEMES = { heritage: ["Tempat bersejarah", "Historic places"], nature: ["Alam", "Nature"], beach: ["Pantai dan pulau", "Beaches and islands"], city: ["Kota", "Cities"], food: ["Kuliner", "Food"] };
 const KINDS = { ...THEMES, spot: ["Ikonik dan spot foto", "Icons and photo spots"], fun: ["Hiburan", "Entertainment"], park: ["Taman bermain", "Theme parks"] };
 const theme = (t) => L(...KINDS[t]);
 // the photo of a place or dish; without one (or without its credit) the card shows an icon
-const pic = (n) => { const p = PICS[n]; return p && (!p.file || CREDITS[p.p]) ? `assets/photos/${p.p}.jpg` : null; };
-const art = (n, t) => (pic(n) ? `<img src="${pic(n)}" alt="" loading="lazy">` : `<span class="pic">${icon(t)}</span>`);
+const pic = (n) => { const p = PICS[n]; return p && (!p.file || CREDITS[p.p]) ? `assets/photos/${p.p.replace(/-s$/, "")}` : null; };
+const art = (n, t, full) => (pic(n) ? photo(`${pic(n)}${full ? "" : "-s"}.webp`) : `<span class="pic">${icon(t)}</span>`);
 const NODATA = () => L("tidak ada data", "no data");
 
 function visa(p, h) {
@@ -60,7 +67,8 @@ const span = (a, b, u) => { const f = (x) => nf(x, x % 1 ? (u === "US$" ? +(x < 
 const fee = (g) => (g.l && g.h === S.pass ? g.l : g.p), inUsd = (g, k, p = fee(g)) => p[k] / GUIDE.rates[p[2]], price = (g) => g.p ? span(inUsd(g, 0), inUsd(g, 1), "US$") : L("Harga belum ada", "No price yet");
 const card = (g) => `<button class="pc" id="g-${GUIDE.items.indexOf(g)}" data-open="${esc(g.n)}">${art(g.n, g.t)}<div><small>${name(g.h)}, ${theme(g.t).toLowerCase()}</small><strong>${esc(g.n)}</strong><p>${esc(L(...g.s))}</p><b${g.p ? "" : ' class="mute"'}>${price(g)}</b></div>${S.saved.includes(g.n) ? `<span class="kept">${icon("saved")}<span class="sr">${L("Tersimpan", "Saved")}</span></span>` : ""}</button>`;
 // city guide: every entry belongs to a hub, dishes without one are found all over the country
-const HUB = GUIDE.hubs, hubName = (k) => L(...HUB[k][1]), hubs = (h) => Object.keys(HUB).filter((k) => HUB[k][0] === h), own = (k) => order.filter((g) => g.c === k);
+let HUB;
+const hubName = (k) => L(...HUB[k][1]), hubs = (h) => Object.keys(HUB).filter((k) => HUB[k][0] === h), own = (k) => order.filter((g) => g.c === k);
 const KIND = { food: [["food"], "Kuliner", "Food"], see: [["heritage", "nature", "beach", "city"], "Destinasi", "Places to see"], fun: [["fun"], "Hiburan", "Entertainment"], park: [["park"], "Taman bermain", "Theme parks and parks"], spot: [["spot"], "Spot foto", "Photo spots"] };
 const face = (k) => GUIDE.items.find((g) => g.n === k) || GUIDE.items.find((g) => g.c === k && g.t === "city" && pic(g.n)) || GUIDE.items.find((g) => g.c === k && pic(g.n)) || GUIDE.items.find((g) => g.c === k);
 const km = (a, b) => { const [p, q, r, s] = [HUB[a][2], HUB[a][3], HUB[b][2], HUB[b][3]].map((x) => (x * Math.PI) / 180); return 12742 * Math.asin(Math.sqrt(Math.sin((r - p) / 2) ** 2 + Math.cos(p) * Math.cos(r) * Math.sin((s - q) / 2) ** 2)); };
@@ -84,15 +92,14 @@ function mix() {
   while (pool.length) { const last = order.slice(-3), i = pool.slice(0, 20).findIndex((g) => !last.some((x) => x.h === g.h) && order.at(-1)?.t !== g.t); order.push(...pool.splice(Math.max(i, 0), 1)); }
 }
 const found = () => order.filter((g) => (S.xt === "all" || g.t === S.xt) && (S.xc === "all" || g.h === S.xc) && (S.xp === "all" || (g.p && inUsd(g, 1) <= +S.xp)));
-mix();
 function open(n) {
   const g = GUIDE.items.find((x) => x.n === n), d = $("#dlg"), kept = S.saved.includes(n), p = fee(g), src = p && GUIDE.sources[p[5]], other = g.l && (p === g.l ? g.p : g.l), c = CREDITS[PICS[n]?.p], rate = +S.rate;
   const rated = REVIEWS.thai.find((r) => r[0] === RATED[n]), near = order.filter((x) => x !== g && x.t === g.t && x.h !== g.h).slice(0, 3);
-  d.innerHTML = `<div class="shot">${art(n, g.t)}<button class="tool" id="shut" data-shut aria-label="${L("Tutup", "Close")}">${icon("x")}</button></div><div class="tell"><p class="mute">${[theme(g.t), L(...g.a), name(g.h)].filter((x, i, a) => x && a.indexOf(x) === i).join(", ")}</p><h2 id="dt">${esc(n)}</h2><p class="story">${esc(L(...g.s))}</p>
+  d.innerHTML = `<div class="shot">${art(n, g.t, true)}<button class="tool" id="shut" data-shut aria-label="${L("Tutup", "Close")}">${icon("x")}</button></div><div class="tell"><p class="mute">${[theme(g.t), L(...g.a), name(g.h)].filter((x, i, a) => x && a.indexOf(x) === i).join(", ")}</p><h2 id="dt">${esc(n)}</h2><p class="story">${esc(L(...g.s))}</p>
     <dl class="facts">${g.p ? `<div><dt>${L("Perkiraan biaya", "Estimated cost")}</dt><dd>${price(g)}${p[1] && p[2] !== "USD" ? `<br><span class="small mute">${span(p[0], p[1], p[2] + " ")}</span>` : ""}${rate > 0 && p[1] ? `<br><span class="small mute">${span(inUsd(g, 0) * rate, inUsd(g, 1) * rate, L("Rp", ""))}</span>` : ""}</dd></div><div><dt>${L("Untuk", "Covers")}</dt><dd>${esc(L(p[3], p[4]))}</dd></div>${other ? `<div><dt>${other === g.l ? L(`Tarif warga ${name(g.h)}`, `For residents of ${name(g.h)}`) : L("Tarif turis asing", "For foreign visitors")}</dt><dd>${span(other[0], other[1], other[2] + " ")}</dd></div>` : ""}<div><dt>${L("Sumber harga", "Price source")}</dt><dd><a href="${esc(src[1])}">${esc(src[0])}</a></dd></div>` : `<div><dt>${L("Perkiraan biaya", "Estimated cost")}</dt><dd>${L("Belum ada sumber harga", "No sourced price yet")}</dd></div>`}${rated ? `<div><dt>${L("Ulasan TripAdvisor", "TripAdvisor reviews")}</dt><dd><a href="${esc(rated[3])}">${esc(rated[0])}</a><br>${nf(mean(rated[4]), 2)} ${L("dari", "from")} ${nf(add(rated[4]))} ${L("ulasan", "reviews")}</dd></div>` : ""}</dl>
     <div class="acts"><button class="btn" id="keep" data-keep="${esc(n)}" aria-pressed="${kept}">${icon(kept ? "saved" : "save")}${kept ? L("Hapus dari rencana", "Remove from trip") : L("Simpan ke rencana", "Save to trip")}</button></div><h3>${L("Baca ulasan dan lihat peta", "Read reviews and see the map")}</h3><div class="acts">${live(g)}</div>
     ${g.c ? `<button class="btn line" id="tocity" data-go="plan" data-set="gc" data-val="${esc(g.c)}">${icon("plan")}${L(`Saran lain di ${esc(hubName(g.c))}`, `More ideas in ${esc(hubName(g.c))}`)}</button>` : ""}<h3>${L("Kalau suka ini, coba juga", "If you like this, try")}</h3><div class="seg">${near.map((x) => `<button class="chip" data-open="${esc(x.n)}">${esc(x.n)}, ${name(x.h)}</button>`).join("")}</div>${c ? `<p class="small mute">${L("Foto", "Photo")}: <a href="${esc(c.page)}">${esc(c.by)}</a>, ${esc(c.lic)}</p>` : ""}</div>`;
-  if (!d.open) d.showModal(); d.scrollTop = 0;
+  if (!d.open) d.showModal(); d.scrollTop = 0; watch();
 }
 
 const VIEW = {
@@ -101,11 +108,11 @@ const VIEW = {
     const fill = (h) => m.f(h) == null ? "" : `style="fill:color-mix(in srgb,var(--bar) ${Math.round(18 + 82 * Math.sqrt(m.f(h) / mx))}%,var(--card))"`;
     return head(L("Pariwisata ASEAN dalam satu layar", "ASEAN tourism at a glance"), L("Pilih negara dari foto atau peta untuk melihat rinciannya.", "Choose a country from the photos or the map to see its details.")) + `<div class="grid">
     <dl class="kpis"><div><dd>${big(a.at(-1))}</dd><dt>${L("kunjungan pada 2025", "visits in 2025")}</dt></div><div><dd>${nf(((a.at(-1) - last("MY")) / (a[7] - D.countries.MY.arrivals[7])) * 100)}%</dd><dt>${L("dari jumlah 2019, tanpa Malaysia yang mengubah cara hitung", "of the 2019 level, leaving out Malaysia, which changed how it counts")}</dt></div><div><dd>${nf(9.7, 1)}%</dd><dt>${L("PDB ASEAN dari perjalanan dan wisata, 2024", "of ASEAN GDP from travel and tourism, 2024")}</dt></div><div><dd>${L("42 juta", "42 million")}</dd><dt>${L("pekerjaan, 2024", "jobs, 2024")}</dt></div></dl>
-    <div class="strip" role="group" aria-label="${L("Pilih negara", "Choose a country")}">${sorted(last).map((h) => `<button class="poster" id="p-${h}" data-set="c" data-val="${h}" aria-pressed="${h === S.c}"><img src="${poster(h)}" alt=""><span>${name(h)}</span></button>`).join("")}</div>
+    <div class="strip" role="group" aria-label="${L("Pilih negara", "Choose a country")}">${sorted(last).map((h) => `<button class="poster" id="p-${h}" data-set="c" data-val="${h}" aria-pressed="${h === S.c}">${poster(h)}<span>${name(h)}</span></button>`).join("")}</div>
     <section class="card s7 map"><div class="bar-head"><div><h2>${m.t()}</h2><p>${m.n()}</p></div>${pick("metric", L("Warnai peta menurut", "Colour the map by"), opts(Object.entries(METRIC).map(([k, v]) => [k, v.t()]), S.metric))}</div>
-      <svg viewBox="0 0 ${M.w} ${M.h}" role="img" aria-label="${L("Peta Asia Tenggara", "Map of Southeast Asia")}: ${esc(m.t())}"><path class="land" d="${M.land}"/>${D.hosts.map((h) => `<path class="h ${m.f(h) == null ? "none" : ""} ${h === S.c ? "on" : ""}" ${fill(h)} d="${M.hosts[h]}" data-set="c" data-val="${h}"/>`).join("")}${D.hosts.map((h) => { const [x, y] = [(PIN[h][0] - 91) * 20, (29 - PIN[h][1]) * 20]; return `<g class="pin ${h === S.c ? "on" : ""}" data-set="c" data-val="${h}"><circle cx="${x}" cy="${y}" r="7"/><text x="${x + 13}" y="${y + 7}">${name(h)}</text></g>`; }).join("")}</svg>
+      <svg viewBox="0 0 ${MAP.w} ${MAP.h}" role="img" aria-label="${L("Peta Asia Tenggara", "Map of Southeast Asia")}: ${esc(m.t())}"><path class="land" d="${MAP.land}"/>${D.hosts.map((h) => `<path class="h ${m.f(h) == null ? "none" : ""} ${h === S.c ? "on" : ""}" ${fill(h)} d="${MAP.hosts[h]}" data-set="c" data-val="${h}"/>`).join("")}${D.hosts.map((h) => { const [x, y] = [(PIN[h][0] - 91) * 20, (29 - PIN[h][1]) * 20]; return `<g class="pin ${h === S.c ? "on" : ""}" data-set="c" data-val="${h}"><circle cx="${x}" cy="${y}" r="7"/><text x="${x + 13}" y="${y + 7}">${name(h)}</text></g>`; }).join("")}</svg>
       <div class="scale"><span>${m.s(Math.min(...vals))}</span><i></i><span>${m.s(mx)}</span></div></section>
-    <section class="card s5 detail"><figure><img src="${wide(S.c)}" alt=""><figcaption>${esc(PHOTOS[S.c][lang])}</figcaption></figure><div><h2>${name(S.c)}</h2><dl class="facts">${[[L("Kunjungan 2025", "Visits in 2025"), big(last(S.c))], [L("Uang masuk", "Receipts"), c.receipts ? usd(c.receipts) : NODATA()], [L("Setara PDB", "Relative to GDP"), c.gdpShare ? nf(c.gdpShare, 1) + "%" : NODATA()], [L("Pengunjung terbanyak dari", "Most visitors from"), `${name(c.top[0][0])}, ${nf(c.top[0][2], 1)}%`], [L("Biaya resmi per hari", "Official daily rate"), usd(c.median)], [L("Paling banyak dicari", "Most looked up"), esc(c.places[0][0])]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl><button class="btn" data-go="places" data-set="pc" data-val="${S.c}">${L("Lihat tempatnya", "See its places")}</button></div></section>
+    <section class="card s5 detail"><figure>${photo(wide(S.c))}<figcaption>${esc(PHOTOS[S.c][lang])}</figcaption></figure><div><h2>${name(S.c)}</h2><dl class="facts">${[[L("Kunjungan 2025", "Visits in 2025"), big(last(S.c))], [L("Uang masuk", "Receipts"), c.receipts ? usd(c.receipts) : NODATA()], [L("Setara PDB", "Relative to GDP"), c.gdpShare ? nf(c.gdpShare, 1) + "%" : NODATA()], [L("Pengunjung terbanyak dari", "Most visitors from"), `${name(c.top[0][0])}, ${nf(c.top[0][2], 1)}%`], [L("Biaya resmi per hari", "Official daily rate"), usd(c.median)], [L("Paling banyak dicari", "Most looked up"), esc(c.places[0][0])]].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl><button class="btn" data-go="places" data-set="pc" data-val="${S.c}">${L("Lihat tempatnya", "See its places")}</button></div></section>
     <section class="card chart"><div class="bar-head"><div><h2>${L("Kunjungan ke", "Visits to")} ${name(S.c)}, ${D.years[c.arrivals.findIndex((n) => n != null)]}${"\u2013"}2025</h2><p>${L("Geser kursor atau jari di grafik untuk membaca tiap tahun.", "Move over the chart to read each year.")}</p></div><p class="read" id="read"></p></div><svg id="line" tabindex="0" role="img" aria-label="${L("Grafik garis kunjungan per tahun", "Line chart of visits per year")}"></svg></section></div>`;
   }, after: line },
 
@@ -126,7 +133,7 @@ const VIEW = {
     return head(L("Mau ke kota mana?", "Which city are you going to?"), L("Pilih tujuan, lalu lihat saran kuliner, destinasi, hiburan, taman bermain, dan spot fotonya.", "Choose a destination to get ideas for food, sights, entertainment, theme parks and photo spots.")) + `<div class="grid">
     <section class="card"><div class="xf" style="margin-top:0">${pick("gh", L("Negara", "Country"), hostOpts(S.gh))}${pick("gc", L("Kota atau daerah", "City or area"), opts(hubs(S.gh).map((x) => [x, hubName(x)]).sort((a, b) => a[1].localeCompare(b[1])), k))}<button class="btn" id="mix" data-mix>${icon("shuffle")}${L("Saran lain", "Other ideas")}</button></div></section>
     <div class="strip hubs" role="group" aria-label="${L("Pilih kota atau daerah", "Choose a city or area")}">${hubs(S.gh).map((x) => `<button class="poster" id="u-${hubs(S.gh).indexOf(x)}" data-set="gc" data-val="${esc(x)}" aria-pressed="${x === k}">${art(face(x).n, face(x).t)}<span>${esc(hubName(x))}</span></button>`).join("")}</div>
-    <section class="card s7 detail city"><figure>${art(f.n, f.t)}${f.n === k ? "" : `<figcaption>${esc(f.n)}</figcaption>`}</figure><div><h2>${esc(hubName(k))}</h2><p>${esc(L(...f.s))}</p><dl class="facts">${[[L("Hotel dan makan per hari, tarif resmi PBB", "Hotel and meals per day, official UN rate"), rate ? usd(rate[1] + rate[2]) : `${usd(D.countries[S.gh].median)} ${L("(nilai tengah negara)", "(country median)")}`], [S.pass === S.gh ? L("Dokumen perjalanan", "Travel document") : L(`Masuk dengan paspor ${name(S.pass)}`, `Entry with a passport from ${name(S.pass)}`), S.pass === S.gh ? L("Cukup KTP atau kartu identitas", "A national ID card is enough") : v.t]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></div></section>
+    <section class="card s7 detail city"><figure>${art(f.n, f.t, true)}${f.n === k ? "" : `<figcaption>${esc(f.n)}</figcaption>`}</figure><div><h2>${esc(hubName(k))}</h2><p>${esc(L(...f.s))}</p><dl class="facts">${[[L("Hotel dan makan per hari, tarif pemerintah AS", "Hotel and meals per day, US government rate"), rate ? usd(rate[1] + rate[2]) : `${usd(D.countries[S.gh].median)} ${L("(nilai tengah negara)", "(country median)")}`], [S.pass === S.gh ? L("Dokumen perjalanan", "Travel document") : L(`Masuk dengan paspor ${name(S.pass)}`, `Entry with a passport from ${name(S.pass)}`), S.pass === S.gh ? L("Cukup KTP atau kartu identitas", "A national ID card is enough") : v.t]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl></div></section>
     <section class="card s5 day"><h2>${L("Contoh satu hari", "A sample day")}</h2>${A.day.length > 1 ? "" : `<p>${L("Pilihannya belum cukup untuk menyusun satu hari. Lihat tempat terdekat di bawah.", "There are not enough entries to fill a day yet. See the nearest places below.")}</p>`}<ol>${A.day.map(([w, g], i) => `<li><button id="day-${i}" data-open="${esc(g.n)}">${art(g.n, g.t)}<span><small>${w}</small><b>${esc(g.n)}</b><small>${price(g)}</small></span></button></li>`).join("")}</ol>${paid.length ? `<p class="total">${span(sum(0), sum(1), "US$")}</p>` : ""}${A.day.length ? `<p class="small mute">${paid.length ? L(`Jumlah dari ${paid.length} pilihan yang ada harganya, per orang. `, `Total of the ${paid.length} with a known price, per person. `) : ""}${L("Urutannya hanya contoh. Cek jarak dan jam buka sebelum berangkat.", "The order is only an example. Check distances and opening hours before you go.")}</p>` : ""}${A.day.length ? `<button class="btn" id="keepday" data-keepday="${esc(JSON.stringify(A.day.map((x) => x[1].n)))}"${kept ? " disabled" : ""}>${icon(kept ? "saved" : "save")}${kept ? L("Sudah ada di rencana", "Already in your trip") : L("Simpan hari ini ke rencana", "Save this day to your trip")}</button>` : ""}</section>
     ${Object.entries(KIND).map(([id, [, a, b]]) => { const { all, near } = A[id], few = all; return `<section class="ideas"><h2>${icon(id === "see" ? "city" : id)}${L(a, b)}</h2>${few.length ? `<div class="${few.length > 3 ? "roll" : "pcs"}">${few.map(card).join("")}</div>` : `<p class="card">${L("Belum ada pilihan di sini.", "Nothing here yet.")}${near ? ` ${L("Yang terdekat", "The nearest is")} <button class="link" data-open="${esc(near[1].n)}">${esc(near[1].n)}</button>, ${L(`sekitar ${nf(near[0])} km garis lurus.`, `about ${nf(near[0])} km away in a straight line.`)}` : ""}</p>`}</section>`; }).join("")}</div>`;
   } },
@@ -170,7 +177,7 @@ const VIEW = {
     const list = D.hosts.filter((h) => h !== S.pass).map((h) => ({ h, v: visa(S.pass, h), km: D.origins[S.pass].km[h] })).sort((a, b) => a.v.k - b.v.k || a.km - b.km);
     return head(L("Seberapa mudah masuk?", "How easy is it to get in?"), L("Malaysia, Singapura, dan Filipina paling terbuka. Kamboja dan Timor-Leste mengandalkan visa saat tiba.", "Malaysia, Singapore and the Philippines are the most open. Cambodia and Timor-Leste rely on visas on arrival.")) + `<div class="grid">
     <section class="card"><div class="bar-head"><div><h2>${L("Visa dan jarak dari negaramu", "Visa and distance from your country")}</h2><p>${L("Aturan per 23 Desember 2026. Jarak dihitung lurus antara titik utama tiap negara.", "Rules as of 23 December 2026. Distance is a straight line between each country's main points.")}</p></div>${pick("pass", L("Paspor", "Passport"), passOpts(S.pass))}</div>
-    <div class="vis">${list.map(({ h, v, km }) => `<div class="v"><img src="${poster(h)}" alt=""><div><b>${name(h)}</b><span class="tag ${v.k === 0 ? "free" : v.k === 3 ? "hard" : ""}">${v.t}</span><small>${nf(km)} km</small></div></div>`).join("")}</div></section>
+    <div class="vis">${list.map(({ h, v, km }) => `<div class="v">${poster(h)}<div><b>${name(h)}</b><span class="tag ${v.k === 0 ? "free" : v.k === 3 ? "hard" : ""}">${v.t}</span><small>${nf(km)} km</small></div></div>`).join("")}</div></section>
     <section class="card s7"><h2>${L("Paspor apa saja yang bisa masuk dengan mudah", "How many passports get in easily")}</h2><p>${L("Jumlah paspor dari 198 menurut jenis izinnya.", "Number of passports out of 198, by type of entry.")}</p><div class="key">${KEY.map((k, i) => `<span><i class="k${i}"></i>${k}</span>`).join("")}</div><div class="bars">${sorted((h) => open(h)[0]).map((h) => `<div class="b"><span>${name(h)}</span><span class="stack" role="img" aria-label="${KEY.map((k, i) => `${k}: ${open(h)[i]}`).join(", ")}">${open(h).map((n, i) => n ? `<i class="k${i}" style="flex:${n}" title="${KEY[i]}: ${n}"></i>` : "").join("")}</span><span>${open(h)[0]} ${L("bebas", "free")}</span></div>`).join("")}</div></section>
     <section class="card s5"><h2>${L("Bandara dengan penerbangan terjadwal", "Airports with scheduled flights")}</h2><p style="margin-bottom:16px">${L("Termasuk bandara kecil. Harga tiket tidak tersedia.", "Includes small airports. Fares are not available.")}</p>${bars(sorted((h) => D.countries[h].airports).map((h, i) => ({ l: name(h), v: D.countries[h].airports, t: nf(D.countries[h].airports), hi: i === 0 })))}</section>
     <p class="note card">${L(`Pasangan negara yang bebas visa punya sekitar ${nf((Math.exp(free[0]) - 1) * 100)}% lebih banyak kunjungan setelah jarak dan perbatasan diperhitungkan, tetapi rentang kemungkinannya lebar (${nf((Math.exp(free[1]) - 1) * 100)}% sampai ${nf((Math.exp(free[2]) - 1) * 100)}%). Ini keterkaitan, bukan bukti sebab akibat.`, `Visa-free pairs have about ${nf((Math.exp(free[0]) - 1) * 100)}% more visits once distance and borders are taken into account, but the plausible range is wide (${nf((Math.exp(free[1]) - 1) * 100)}% to ${nf((Math.exp(free[2]) - 1) * 100)}%). This is an association, not proof of cause.`)} <a href="#method">${L("Lihat uji modelnya", "See the model checks")}</a></p></div>`;
@@ -202,7 +209,7 @@ const VIEW = {
     const RT = { "parks and picnic spots": "Taman dan tempat piknik", beaches: "Pantai", "religious sites": "Tempat ibadah", resorts: "Resor", theaters: "Teater", "dance clubs": "Klub malam", "juice bars": "Kedai jus", museums: "Museum", "art galleries": "Galeri seni", restaurants: "Restoran" };
     const th = Object.entries(D.interest).sort((a, b) => b[1] - a[1]);
     return head(L("Apa yang diperhatikan wisatawan?", "What do visitors pay attention to?"), L("Kota paling banyak dicari, disusul pantai dan kuliner. Namun saat menilai, pengulas memberi skor tertinggi untuk taman dan pantai, sedangkan restoran paling rendah.", "Cities are looked up most, followed by beaches and food. When people leave ratings, though, parks and beaches score highest and restaurants lowest.")) + `<div class="grid">
-    <div class="th">${th.map(([t, v]) => `<div class="t"><img src="${poster(t)}" alt=""><div><strong>${theme(t)}</strong><b>${nf(v)}</b><span class="small mute">${L("kali dibaca setahun", "page views in a year")}</span></div></div>`).join("")}</div>
+    <div class="th">${th.map(([t, v]) => `<div class="t">${poster(t)}<div><strong>${theme(t)}</strong><b>${nf(v)}</b><span class="small mute">${L("kali dibaca setahun", "page views in a year")}</span></div></div>`).join("")}</div>
     <section class="card s7"><h2>${L("Nilai dari 980 pengulas TripAdvisor", "Ratings from 980 TripAdvisor reviewers")}</h2><p style="margin-bottom:16px">${L("Rata-rata dari 0 (sangat buruk) sampai 4 (sangat baik), untuk tempat di Asia Timur.", "Average from 0 (terrible) to 4 (excellent), for places in East Asia.")}</p>${bars(D.ratings.map(([k, v], i) => ({ l: L(RT[k], k[0].toUpperCase() + k.slice(1)), v, t: nf(v, 2), hi: i === 0 })), 4)}</section>
     <section class="card s5 form"><h2>${L("Cara membaca dua ukuran ini", "How to read the two measures")}</h2><p>${L("Angka pada gambar adalah nilai tengah pembacaan Wikipedia untuk halaman terpopuler tiap negara. Ini menunjukkan rasa ingin tahu sebelum pergi.", "The number under each picture is the median of each country's most read Wikipedia page for that type. It shows curiosity before a trip.")}</p><p>${L("Skor TripAdvisor menunjukkan kepuasan setelah datang. Nilai restoran yang rendah bukan berarti kuliner tidak menarik.", "The TripAdvisor score shows satisfaction after a visit. A low score for restaurants does not mean food is not a draw.")}</p><p class="note">${L("Data ulasan mencakup Asia Timur secara umum, bukan hanya ASEAN. Pengelompokan wisatawan juga dicoba, tetapi kelompoknya terlalu kabur untuk dipakai.", "The review data covers East Asia in general, not only ASEAN. Grouping travellers into types was tried too, but the groups were too blurred to use.")}</p><a class="btn" href="#match">${L("Cari negara sesuai minat", "Find a country by interest")}</a></section></div>`;
   } },
@@ -288,7 +295,7 @@ function matchOut() {
   Object.keys(S.w).forEach((k) => ($(`#o-${k}`).textContent = LV[S.w[k]]));
   if (!Object.values(S.w).some(Boolean)) { $("#out").innerHTML = `<p>${L("Semua bobot nol. Geser setidaknya satu untuk melihat urutan.", "All weights are zero. Move at least one to see a ranking.")}</p>`; return; }
   const { list, win } = rank(), h = list[0].h, c = D.countries[h], v = visa(S.pass, h), likes = S.likes.length ? S.likes : Object.keys(THEMES), see = c.places.filter((p) => likes.includes(p[1])).slice(0, 3).map((p) => esc(p[0]));
-  $("#out").innerHTML = `<div class="win"><div class="poster"><img src="${poster(h)}" alt=""></div><div><p class="mute">${L("Pilihan pertama", "First choice")}</p><h2>${name(h)}</h2><dl class="facts">${[["Visa", v.t], [L("Tarif resmi per hari", "Official daily rate"), usd(c.median)], [L("Jarak", "Distance"), nf(D.origins[S.pass].km[h]) + " km"], [L("Bisa dilihat", "What to see"), see.join(", ") || NODATA()]].map(([k, x]) => `<div><dt>${k}</dt><dd>${x}</dd></div>`).join("")}</dl></div></div>
+  $("#out").innerHTML = `<div class="win"><div class="poster">${poster(h)}</div><div><p class="mute">${L("Pilihan pertama", "First choice")}</p><h2>${name(h)}</h2><dl class="facts">${[["Visa", v.t], [L("Tarif resmi per hari", "Official daily rate"), usd(c.median)], [L("Jarak", "Distance"), nf(D.origins[S.pass].km[h]) + " km"], [L("Bisa dilihat", "What to see"), see.join(", ") || NODATA()]].map(([k, x]) => `<div><dt>${k}</dt><dd>${x}</dd></div>`).join("")}</dl></div></div>
   <p class="note" style="margin:18px 0">${L(`${name(h)} tetap nomor satu di ${nf(win)} dari 1.000 bobot acak. `, `${name(h)} stays first in ${nf(win)} of 1,000 random weightings. `)}${win >= 600 ? L("Pilihan ini cukup kuat.", "This choice is fairly solid.") : L("Hasilnya sangat bergantung pada bobotmu, jadi lihat juga pilihan kedua dan ketiga.", "The result depends heavily on your weights, so look at the second and third choices too.")}</p>
   ${bars(list.map((r, i) => ({ l: name(r.h), v: r.s, t: nf(r.s * 100), hi: i === 0 })), 1)}<p class="small mute" style="margin-top:14px">${L("Nilai 0 sampai 100. Myanmar tidak disertakan karena konflik bersenjata; cek imbauan perjalanan pemerintahmu untuk negara mana pun.", "Score from 0 to 100. Myanmar is left out because of the armed conflict; check your government's travel advice for any country.")}</p>`;
 }
@@ -299,32 +306,33 @@ function landing() {
   const Q = [["benefits", byR, L("Apa untungnya bagi tiap negara?", "What does each country gain?"), L(`${name(byR)} menerima ${usd(C[byR].receipts)} dari wisatawan asing pada 2025. Bagi ${name(byG)}, uang itu setara ${nf(C[byG].gdpShare, 1)}% PDB, tertinggi di ASEAN.`, `${name(byR)} took in ${usd(C[byR].receipts)} from foreign visitors in 2025. For ${name(byG)} that money equals ${nf(C[byG].gdpShare, 1)}% of GDP, the highest in ASEAN.`), L("Lihat manfaat", "See the benefits")],
     ["access", "VN", L("Seberapa mudah masuk?", "How easy is it to get in?"), L(`Paspor Indonesia bebas visa ke sepuluh negara ASEAN lainnya, selama ${Math.min(...days)} sampai ${Math.max(...days)} hari.`, `An Indonesian passport enters the other ten ASEAN countries visa free, for ${Math.min(...days)} to ${Math.max(...days)} days.`), L("Lihat akses", "See access")],
     ["cost", exp, L("Berapa biayanya?", "What does it cost?"), L(`Tarif resmi hotel dan makan di ${name(exp)} US$${nf(C[exp].median)} per hari. Di Indonesia US$${nf(C.ID.median)}.`, `The official hotel and meal rate in ${name(exp)} is US$${nf(C[exp].median)} a day. In Indonesia it is US$${nf(C.ID.median)}.`), L("Hitung biaya", "Estimate a cost")],
-    ["explore", "PH", L("Mau ke mana dan makan apa?", "Where to go and what to eat?"), L(`${GUIDE.items.length} tempat dan makanan dengan cerita dan perkiraan biayanya. Simpan yang kamu suka, totalnya dihitung otomatis.`, `${GUIDE.items.length} places and dishes with their story and estimated cost. Save the ones you like and the total adds up.`), L("Mulai jelajah", "Start exploring")],
-    ["plan", "beach", L("Di kotanya bisa ngapain saja?", "What can you do in the city?"), L(`Pilih Bali, Manila, atau satu dari ${Object.keys(HUB).length} kota dan daerah, lalu dapatkan saran makan, tempat, hiburan, taman bermain, spot foto, dan contoh satu hari.`, `Choose Bali, Manila or any of ${Object.keys(HUB).length} cities and areas for food, sights, entertainment, theme parks, photo spots and a sample day.`), L("Minta saran", "Get ideas")],
+    ["explore", "PH", L("Mau ke mana dan makan apa?", "Where to go and what to eat?"), L(`${D.count.guide} tempat dan makanan dengan cerita dan perkiraan biayanya. Simpan yang kamu suka, totalnya dihitung otomatis.`, `${D.count.guide} places and dishes with their story and estimated cost. Save the ones you like and the total adds up.`), L("Mulai jelajah", "Start exploring")],
+    ["plan", "beach", L("Di kotanya bisa ngapain saja?", "What can you do in the city?"), L(`Pilih Bali, Manila, atau satu dari ${D.count.hubs} kota dan daerah, lalu dapatkan saran makan, tempat, hiburan, taman bermain, spot foto, dan contoh satu hari.`, `Choose Bali, Manila or any of ${D.count.hubs} cities and areas for food, sights, entertainment, theme parks, photo spots and a sample day.`), L("Minta saran", "Get ideas")],
     ["local", "ID", L("Jalan-jalan di dalam negeri?", "Travelling in your own country?"), L("Orang Indonesia melakukan 1,2 miliar perjalanan di negeri sendiri pada 2025. Pilih kota asalmu untuk melihat tujuan terdekat, apakah harus menyeberang laut, dan tiket untuk warga.", "Indonesians made 1.2 billion trips at home in 2025. Choose where you start to see the nearest places, whether you must cross the sea, and the ticket for residents."), L("Cari yang dekat", "Find one nearby")],
-    ["reviews", "TH", L("Apa kata yang sudah ke sana?", "What do visitors say?"), L(`Di pantai Indonesia, ${nf(REVIEWS.coast.negative.topics[0][1])}% keluhan menyebut kebersihan. Lihat juga ulasan ${REVIEWS.thai.length} atraksi Thailand dan sembilan bandara.`, `At Indonesian beaches, ${nf(REVIEWS.coast.negative.topics[0][1])}% of complaints mention cleanliness. See also the reviews of ${REVIEWS.thai.length} Thai attractions and nine airports.`), L("Baca ulasan", "See the reviews")],
+    ["reviews", "TH", L("Apa kata yang sudah ke sana?", "What do visitors say?"), L(`Di pantai Indonesia, ${nf(D.count.clean)}% keluhan menyebut kebersihan. Lihat juga ulasan ${D.count.thai} atraksi Thailand dan sembilan bandara.`, `At Indonesian beaches, ${nf(D.count.clean)}% of complaints mention cleanliness. See also the reviews of ${D.count.thai} Thai attractions and nine airports.`), L("Baca ulasan", "See the reviews")],
     ["places", "beach", L("Tempat mana yang paling dicari?", "Which places do people look up?"), L(`${top[0]} memimpin dengan ${big(top[2])} pembacaan Wikipedia dalam setahun.`, `${top[0]} leads with ${big(top[2])} Wikipedia page views in a year.`), L("Lihat tempat", "See the places")],
     ["interest", "food", L("Kuliner, sejarah, atau alam?", "Food, history or nature?"), L("Kota paling banyak dicari, lalu pantai dan kuliner. Pengulas memberi nilai tertinggi untuk taman.", "Cities are looked up most, then beaches and food. Reviewers give parks the highest scores."), L("Lihat minat", "See the interests")]];
-  $("#stage").innerHTML = Q.map(([, im]) => `<img class="photo" src="${wide(im)}" alt="" loading="lazy">`).join("") + "<figcaption></figcaption>";
+  $("#stage").innerHTML = Q.map(([, im]) => `<img class="photo" data-wait data-src="${wide(im)}" alt="">`).join("") + "<figcaption></figcaption>";
   $("#qs").innerHTML = Q.map(([k, , h, p, b], i) => `<li><button id="q-${i}" data-q="${i}" aria-expanded="false" aria-controls="a-${i}">${h}</button><div class="more" id="a-${i}"><div><p>${p}</p><a href="#${k}">${b}${icon("arrow")}</a></div></div></li>`).join("");
-  ask = (i) => { $$("#qs li").forEach((e, j) => { e.classList.toggle("open", i === j); $("button", e).setAttribute("aria-expanded", i === j); }); $$("#stage img").forEach((e, j) => e.classList.toggle("on", i === j)); $("#stage figcaption").textContent = PHOTOS[Q[i][1]][lang]; asked = i; };
+  ask = (i) => { $$("#qs li").forEach((e, j) => { e.classList.toggle("open", i === j); $("button", e).setAttribute("aria-expanded", i === j); }); $$("#stage img").forEach((e, j) => { e.classList.toggle("on", i === j); if (i === j && near) e.src = e.dataset.src; }); $("#stage figcaption").textContent = PHOTOS[Q[i][1]][lang]; asked = i; };
   ask(asked); deck();
+  $$("[data-photo]").forEach((e) => { e.dataset.src = wide(e.dataset.photo); e.removeAttribute("data-photo"); });
   $("#lp").innerHTML = passOpts(S.pass); stamps();
 }
 function stamps() {
   const list = D.hosts.filter((h) => h !== S.pass).map((h) => [h, visa(S.pass, h)]).sort((a, b) => a[1].k - b[1].k), n = list.filter((x) => x[1].k === 0).length;
   $("#lsum").textContent = L(`Bebas visa ke ${n} dari ${list.length} negara`, `Visa free to ${n} of ${list.length} countries`);
-  $("#stamps").innerHTML = list.map(([h, v]) => `<div class="stamp"><img src="${poster(h)}" alt=""><div><b>${name(h)}</b><small>${v.t}</small></div></div>`).join("");
+  $("#stamps").innerHTML = list.map(([h, v]) => `<div class="stamp">${poster(h)}<div><b>${name(h)}</b><small>${v.t}</small></div></div>`).join("");
 }
 
 // Hero: country cards on a wheel that turns clockwise. The card nearest the top sets the background photo.
 const ORDER = ["VN", "TH", "ID", "SG", "KH", "PH", "MY", "LA", "MM", "BN", "TL"], N = ORDER.length, SECONDS = 7;
 const calm = matchMedia("(prefers-reduced-motion:reduce)");
-let pos = 0, goal = null, turning = !calm.matches, hold = 0, drag = null, over = false, scene = null, layer = 0, asked = 0, ask;
+let near = false, pos = 0, goal = null, turning = !calm.matches, hold = 0, drag = null, over = false, scene = null, layer = 0, asked = 0, ask;
 const mod = (n) => ((n % N) + N) % N, away = (i) => { const d = mod(i - pos); return d > N / 2 ? d - N : d; };
 function deck() {
   $("#deck").setAttribute("aria-label", L("Pilih negara", "Choose a country"));
-  $("#deck").innerHTML = ORDER.map((h, i) => `<button class="k" id="k-${h}" data-k="${i}"><span class="in"><img src="${poster(h)}" alt="" draggable="false"><b>${name(h)}</b></span></button>`).join("") + `<button class="arrow prev" id="prev" data-step="-1" aria-label="${L("Negara sebelumnya", "Previous country")}">${icon("arrow")}</button><button class="arrow next" id="next" data-step="1" aria-label="${L("Negara berikutnya", "Next country")}">${icon("arrow")}</button><div class="cap"><p></p><button id="turn" data-turn></button></div>`;
+  $("#deck").innerHTML = ORDER.map((h, i) => `<button class="k" id="k-${h}" data-k="${i}"><span class="in">${poster(h)}<b>${name(h)}</b></span></button>`).join("") + `<button class="arrow prev" id="prev" data-step="-1" aria-label="${L("Negara sebelumnya", "Previous country")}">${icon("arrow")}</button><button class="arrow next" id="next" data-step="1" aria-label="${L("Negara berikutnya", "Next country")}">${icon("arrow")}</button><div class="cap"><p></p><button id="turn" data-turn></button></div>`;
   scene = null; place();
 }
 function place() {
@@ -343,7 +351,7 @@ function show(now) {
   $("#turn").innerHTML = icon(turning ? "pause" : "play"); $("#turn").setAttribute("aria-label", turning ? L("Hentikan putaran", "Stop the turning") : L("Putar lagi", "Start turning"));
   im.onload = () => { if (scene === now) { im.classList.add("on"); old.classList.remove("on"); } };
   im.classList.remove("on"); im.src = wide(h);
-  if (!first || turning) new Image().src = wide(ORDER[mod(now - 1)]);
+  if (turning && !first) new Image().src = wide(ORDER[mod(now - 1)]);
 }
 const step = (n) => { goal = Math.round(goal ?? pos) + n; hold = performance.now() + 4000; };
 {
@@ -408,6 +416,7 @@ function roll(at = []) {
     el.addEventListener("click", (e) => { if (grab?.far) { e.preventDefault(); e.stopPropagation(); } }, true);
     return b;
   });
+  watch();
 }
 {
   let before = 0;
@@ -423,8 +432,15 @@ function roll(at = []) {
   requestAnimationFrame(go);
 }
 
+// each tab loads its own data the first time it is opened
+const PACK = ["guide", "pics", "credits", "reviews"], NEED = { overview: ["map"], explore: PACK, plan: PACK, local: PACK, reviews: PACK, places: ["pics", "credits"], method: ["guide", "pics", "credits"] }, coming = {};
+const load = (f) => (coming[f] ??= new Promise((ok, no) => { const s = document.createElement("script"); s.src = `assets/${f}.js`; s.onload = ok; s.onerror = () => { delete coming[f]; s.remove(); no(); }; document.head.append(s); }));
+// the big photos next to the questions wait until that part of the page is close
+new IntersectionObserver((e, o) => { if (e.some((x) => x.isIntersecting)) { near = true; ask?.(asked); o.disconnect(); } }, { rootMargin: "300px" }).observe($("#stage"));
+
 let shown = null;
 function render() {
+  if (window.GUIDE && !HUB) { HUB = GUIDE.hubs; mix(); }
   const tab = location.hash.slice(1), v = Object.hasOwn(VIEW, tab) ? VIEW[tab] : null, dark = document.documentElement.dataset.theme === "dark", keep = document.activeElement?.id, at = shown === tab ? belts.map((b) => b.pos) : [];
   document.documentElement.lang = lang;
   $("#land").hidden = !!v; $("#app").hidden = !v;
@@ -432,14 +448,20 @@ function render() {
   if (v) {
     $("#nav").setAttribute("aria-label", L("Bagian dashboard", "Dashboard sections"));
     $("#nav").innerHTML = Object.entries(VIEW).map(([k, x]) => `<a id="n-${k}" href="#${k}"${k === tab ? ' aria-current="page"' : ""}>${icon(x.ic)}${x.n()}</a>`).join("");
-    $("#view").classList.toggle("enter", shown !== tab); $("#view").innerHTML = v.html(); v.after?.();
+    $("#view").classList.toggle("enter", shown !== tab);
+    const wait = (NEED[tab] || []).filter((f) => !window[f.toUpperCase()]);
+    if (wait.length) {
+      const now = () => location.hash.slice(1) === tab;
+      $("#view").innerHTML = `<p class="card" role="status">${L("Memuat data...", "Loading the data...")}</p>`; belts = [];
+      Promise.all(wait.map(load)).then(() => now() && render(), () => now() && ($("#view").innerHTML = `<p class="card" role="alert">${L("Datanya gagal dimuat. Periksa koneksimu.", "The data did not load. Check your connection.")} <button class="link" data-retry>${L("Coba lagi", "Try again")}</button></p>`));
+    } else { $("#view").innerHTML = v.html(); v.after?.(); }
     document.title = `${v.n()} | Arrivals`;
     if (shown !== tab) { scrollTo(0, 0); const n = $("#nav [aria-current]"); n.parentNode.scrollLeft = n.offsetLeft - 60; }
   } else {
     landing(); document.title = L("Arrivals: pariwisata ASEAN", "Arrivals: ASEAN tourism");
     if (shown && Object.hasOwn(VIEW, shown)) { const t = tab && document.getElementById(tab); t ? t.scrollIntoView() : scrollTo(0, 0); }
   }
-  shown = tab || "top"; roll(at);
+  shown = tab || "top"; roll(at); watch();
   if (keep) document.getElementById(keep)?.focus({ preventScroll: true });
 }
 const save = () => store.set("arrivals", JSON.stringify(S));
@@ -457,11 +479,12 @@ document.addEventListener("click", (e) => {
     if ("mix" in d) { const now = found().slice(0, seen12).map((x) => x.n); S.seen = [...new Set([...S.seen, ...now])]; if (S.seen.length > GUIDE.items.length - 12) S.seen = now; save(); mix(); seen12 = 12; return render(); }
     const first = found()[seen12]; seen12 += 12; render(); return $("#g-" + GUIDE.items.indexOf(first))?.focus({ preventScroll: true });
   }
-  const b = e.target.closest("[data-set],[data-lang],[data-dark],[data-toggle]"); if (!b) return;
+  const b = e.target.closest("[data-set],[data-lang],[data-dark],[data-toggle],[data-retry]"); if (!b) return;
   const d = b.dataset;
   if ("lang" in d) store.set("lang", (lang = L("en", "id")));
   else if ("dark" in d) { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; store.set("theme", t); }
   else if (d.toggle) S[d.toggle] = !S[d.toggle];
+  else if ("retry" in d) return render();
   else if (d.set === "likes") S.likes = S.likes.includes(d.val) ? S.likes.filter((x) => x !== d.val) : [...S.likes, d.val];
   else S[d.set] = d.val;
   if (d.set === "xt") seen12 = 12;
@@ -473,7 +496,7 @@ document.addEventListener("click", (e) => {
 document.addEventListener("change", (e) => {
   const k = e.target.dataset.key;
   if (k) { S[k] = e.target.value; if (k === "costc") S.city = 0; if (k[0] === "x") seen12 = 12; save(); render(); }
-  if (e.target.id === "lp") { S.pass = e.target.value; save(); stamps(); roll(); }
+  if (e.target.id === "lp") { S.pass = e.target.value; save(); stamps(); roll(); watch(); }
 });
 document.addEventListener("input", (e) => {
   const t = e.target, k = { "n-days": "days", "n-level": "level", "n-rate": "rate" }[t.id];
@@ -486,3 +509,5 @@ document.fonts?.ready.then(() => roll(belts.map((b) => b.pos)));
 const root = document.documentElement;
 root.dataset.theme = store.get("theme") || root.dataset.theme || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light");
 render();
+// keeps photos and fonts on the device, so a second visit hardly uses any data
+if (location.protocol === "https:") navigator.serviceWorker?.register("sw.js").catch(() => {});

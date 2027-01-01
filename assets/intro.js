@@ -58,5 +58,5 @@ window.playIntro = () => {
   word.style.visibility = "hidden"; raf = requestAnimationFrame(frame);
   addEventListener("keydown", finish); addEventListener("wheel", finish, { passive: true }); el.addEventListener("click", finish);
 };
-if (document.documentElement.classList.contains("intro")) document.fonts.ready.then(() => playIntro());
+if (document.documentElement.classList.contains("intro")) Promise.race([document.fonts.ready, new Promise((ok) => setTimeout(ok, 1200))]).then(() => playIntro());
 document.querySelector(".top .brand").addEventListener("click", () => { if (!matchMedia("(prefers-reduced-motion:reduce)").matches) playIntro(); });

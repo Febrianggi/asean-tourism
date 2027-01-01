@@ -117,6 +117,9 @@ interest = {t: int(best[t].median()) for t in themes}
 origins = {o: dict(en=places.name_en[o], id=places.name_id[o], visa={h: rule[(o, h)] for h in H if h != o}, km={h: round(km(o, h)) for h in H if h != o}) for o in places.index}
 out = dict(hosts=H, years=list(map(int, total.columns)), asean=[int(x) for x in total.loc["ASEAN"]], countries=C, origins=origins,
            gravity=gravity, ratings=ratings, segments=segments, interest=interest, passports=visa.Passport.nunique())
+reviews = json.loads(open("assets/reviews.js", encoding="utf-8").read()[len("window.REVIEWS="):].rstrip(";\n"))
+out["count"] = dict(guide=sum(1 for _ in open("data/raw/guide.csv", encoding="utf-8")) - 1, hubs=sum(1 for _ in open("data/raw/hubs.csv", encoding="utf-8")) - 1,
+                    thai=len(reviews["thai"]), clean=reviews["coast"]["negative"]["topics"][0][1])
 open("assets/data.js", "w", encoding="utf-8").write("window.DATA=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
 
 # travel guide: our own text, with a price only where a source gives one

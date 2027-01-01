@@ -33,6 +33,14 @@ A landing page and dashboard that compare what tourism brings each ASEAN country
 
 Rows of cards drift by themselves. They stop when you point at, touch or tab into them, the pause button next to the theme button stops them for good, and they never move when the system asks for reduced motion.
 
+## Loading bit by bit
+
+Nothing loads before it is needed:
+
+- **Data:** each tab fetches its own data the first time it is opened.
+- **Photos:** a coloured tile holds the place, and the photo is fetched when the tile comes into view. Cards use a small version; the large one loads when you open a place.
+- **Second visit:** photos and fonts come from the device (`sw.js`, only on the published site).
+
 ## Method
 
 1. **Country comparison.** Receipts are the travel share of service exports multiplied by service exports, then divided by GDP and by visits.
