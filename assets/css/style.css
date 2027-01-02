@@ -4,6 +4,13 @@
 @font-face{font-family:Manrope;src:url(../fonts/manrope-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
 :root{color-scheme:light;--navy:#16294D;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2316294D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E");--bg:#FFF7F7;--card:#FFF;--ink:#16294D;--mute:#56627F;--line:#EEDDE2;--soft:#FDEBEE;--sky:#E5F1FB;--brand:#175C9B;--on:#FFF;--bar:#3A8BCB;--hot:#CF2F68;--good:#175C9B;--land:#E9E7EC;--glow:linear-gradient(115deg,#FFE3DC,#FFEAF0 34%,#E6F2FC 72%,#D9EBFA)}
 :root[data-theme=dark]{color-scheme:dark;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23F6F3F4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E");--bg:#1A1524;--card:#251C33;--ink:#FDEFEA;--mute:#CDBBC8;--line:#3D304E;--soft:#3A2138;--sky:#2C2444;--brand:#FFB582;--on:#2A130D;--bar:#EE8A5E;--hot:#FF93AC;--good:#FFB582;--land:#3A304A;--glow:linear-gradient(115deg,#2B1E42,#402142 42%,#55263B 78%,#63302F);--navy:#24163A}
+/* No grey side bar: pages still scroll by wheel, touch and keys. Only areas that scroll sideways keep a thin bar. */
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; } }
+html { scrollbar-width: none; }
+@media (pointer: fine) {
+  ::-webkit-scrollbar { width: 0; height: 6px; }
+  ::-webkit-scrollbar-thumb { border-radius: 3px; background: rgb(128 128 128 / .5); }
+}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:24px}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}

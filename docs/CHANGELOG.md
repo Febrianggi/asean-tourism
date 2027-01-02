@@ -8,9 +8,10 @@ Every change to the site, newest first.
 
 ## Contents
 
-- [2027-01-01: Escape skips the opening](#2027-01-01-escape-skips-the-opening)
-- [2027-01-01: Files sorted into folders, changelog added](#2027-01-01-files-sorted-into-folders-changelog-added)
-- [2027-01-01: Loading bit by bit and dusk colours](#2027-01-01-loading-bit-by-bit-and-dusk-colours)
+- [2027-01-02: Hide the grey scrollbar](#2027-01-02-hide-the-grey-scrollbar)
+- [`65d1322` (2027-01-01): Escape skips the opening](#65d1322-2027-01-01-escape-skips-the-opening)
+- [`d9d2a27` (2027-01-01): Files sorted into folders, changelog added](#d9d2a27-2027-01-01-files-sorted-into-folders-changelog-added)
+- [`5f4884f` (2027-01-01): Loading bit by bit and dusk colours](#5f4884f-2027-01-01-loading-bit-by-bit-and-dusk-colours)
 - [`42a3df3` (2027-01-01): Moving card rows and inset select arrows](#42a3df3-2027-01-01-moving-card-rows-and-inset-select-arrows)
 - [`8bd70d6` (2027-01-01): Domestic travel](#8bd70d6-2027-01-01-domestic-travel)
 - [`cdfd8a7` (2027-01-01): City guide](#cdfd8a7-2027-01-01-city-guide)
@@ -23,7 +24,22 @@ Every change to the site, newest first.
 - [`077671c` (2027-01-01): Turning country cards and a new palette](#077671c-2027-01-01-turning-country-cards-and-a-new-palette)
 - [`aed93e1` (2027-01-01): First version](#aed93e1-2027-01-01-first-version)
 
-## 2027-01-01: Escape skips the opening
+## 2027-01-02: Hide the grey scrollbar
+
+The grey scrollbar at the right edge of the page is gone. Pages still scroll with the mouse wheel, touch and the keyboard.
+
+### What changed
+
+- **Page and panels (`assets/css/style.css`):** the scrollbar of the page and of every panel that scrolls up and down is hidden.
+- **Wide tables (`assets/css/style.css`):** areas that scroll sideways keep a thin bar without arrows, so a mouse user can see that there is more.
+
+### Changed files (3)
+
+- `M` `assets/css/style.css` — hides the scrollbars
+- `M` `docs/CHANGELOG.id.md` — this entry, and the hashes of the previous ones
+- `M` `docs/CHANGELOG.md` — this entry, and the hashes of the previous ones
+
+## `65d1322` (2027-01-01): Escape skips the opening
 
 The Escape key now skips the paper plane from the very first moment, also while the page is still loading.
 
@@ -34,7 +50,7 @@ The Escape key now skips the paper plane from the very first moment, also while 
 - `M` `docs/CHANGELOG.md` — this entry
 - `M` `docs/CHANGELOG.id.md` — same entry in Indonesian
 
-## 2027-01-01: Files sorted into folders, changelog added
+## `d9d2a27` (2027-01-01): Files sorted into folders, changelog added
 
 Files of one kind now share a folder, photos are sorted by country, and the documentation has its own place.
 
@@ -73,7 +89,7 @@ Files of one kind now share a folder, photos are sorted by country, and the docu
 
 </details>
 
-## 2027-01-01: Loading bit by bit and dusk colours
+## `5f4884f` (2027-01-01): Loading bit by bit and dusk colours
 
 Opening the site used to download almost everything at once. Now each part loads when it is opened or comes into view. The dark theme takes its colours from the Cambodia and Myanmar photos.
 

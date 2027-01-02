@@ -8,9 +8,10 @@ Semua perubahan pada situs, yang terbaru di atas.
 
 ## Daftar Isi
 
-- [2027-01-01: Tombol Esc melewati pembuka](#2027-01-01-tombol-esc-melewati-pembuka)
-- [2027-01-01: Berkas dirapikan ke folder, changelog ditambahkan](#2027-01-01-berkas-dirapikan-ke-folder-changelog-ditambahkan)
-- [2027-01-01: Dimuat bertahap dan warna senja](#2027-01-01-dimuat-bertahap-dan-warna-senja)
+- [2027-01-02: Sembunyikan scrollbar abu-abu](#2027-01-02-sembunyikan-scrollbar-abu-abu)
+- [`65d1322` (2027-01-01): Tombol Esc melewati pembuka](#65d1322-2027-01-01-tombol-esc-melewati-pembuka)
+- [`d9d2a27` (2027-01-01): Berkas dirapikan ke folder, changelog ditambahkan](#d9d2a27-2027-01-01-berkas-dirapikan-ke-folder-changelog-ditambahkan)
+- [`5f4884f` (2027-01-01): Dimuat bertahap dan warna senja](#5f4884f-2027-01-01-dimuat-bertahap-dan-warna-senja)
 - [`42a3df3` (2027-01-01): Baris kartu bergerak dan panah dropdown masuk](#42a3df3-2027-01-01-baris-kartu-bergerak-dan-panah-dropdown-masuk)
 - [`8bd70d6` (2027-01-01): Perjalanan dalam negeri](#8bd70d6-2027-01-01-perjalanan-dalam-negeri)
 - [`cdfd8a7` (2027-01-01): Saran kota](#cdfd8a7-2027-01-01-saran-kota)
@@ -23,7 +24,22 @@ Semua perubahan pada situs, yang terbaru di atas.
 - [`077671c` (2027-01-01): Kartu negara berputar dan warna baru](#077671c-2027-01-01-kartu-negara-berputar-dan-warna-baru)
 - [`aed93e1` (2027-01-01): Versi pertama](#aed93e1-2027-01-01-versi-pertama)
 
-## 2027-01-01: Tombol Esc melewati pembuka
+## 2027-01-02: Sembunyikan scrollbar abu-abu
+
+Scrollbar abu-abu di tepi kanan halaman sudah tidak tampil. Halaman tetap bisa digulir dengan roda mouse, sentuhan, dan keyboard.
+
+### Ringkasan perubahan
+
+- **Halaman dan panel (`assets/css/style.css`):** scrollbar halaman dan semua panel yang bergulir naik turun disembunyikan.
+- **Tabel lebar (`assets/css/style.css`):** bagian yang bergulir ke samping tetap punya garis tipis tanpa panah, supaya pengguna mouse tahu masih ada isi lain.
+
+### Berkas berubah (3)
+
+- `M` `assets/css/style.css` — menyembunyikan scrollbar
+- `M` `docs/CHANGELOG.id.md` — entri ini, dan hash entri-entri sebelumnya
+- `M` `docs/CHANGELOG.md` — entri ini, dan hash entri-entri sebelumnya
+
+## `65d1322` (2027-01-01): Tombol Esc melewati pembuka
 
 Tombol Esc sekarang melewati pesawat kertas sejak awal, juga saat halaman masih dimuat.
 
@@ -34,7 +50,7 @@ Tombol Esc sekarang melewati pesawat kertas sejak awal, juga saat halaman masih 
 - `M` `docs/CHANGELOG.md` — catatan ini
 - `M` `docs/CHANGELOG.id.md` — catatan yang sama dalam bahasa Indonesia
 
-## 2027-01-01: Berkas dirapikan ke folder, changelog ditambahkan
+## `d9d2a27` (2027-01-01): Berkas dirapikan ke folder, changelog ditambahkan
 
 Berkas sejenis sekarang satu folder, foto dikelompokkan per negara, dan dokumentasi punya tempat sendiri.
 
@@ -73,7 +89,7 @@ Berkas sejenis sekarang satu folder, foto dikelompokkan per negara, dan dokument
 
 </details>
 
-## 2027-01-01: Dimuat bertahap dan warna senja
+## `5f4884f` (2027-01-01): Dimuat bertahap dan warna senja
 
 Membuka situs tadinya mengunduh hampir semuanya sekaligus. Sekarang tiap bagian dimuat saat dibuka atau terlihat. Tema gelap mengambil warna dari foto Kamboja dan Myanmar.
 
